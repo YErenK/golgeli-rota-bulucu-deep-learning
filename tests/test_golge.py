@@ -194,57 +194,178 @@ def test_etiket_olcutleri():
     assert np.allclose(v, [[1, 1, 0.5, 0], [1, 1, 0.5, 0]])
 
 
-def test_js_python_rota_esligi():
-    """Demo sayfasının Dijkstra'sı (JS, Node ile) ve Python graf_kur/rota aynı demo verisinde aynı rotayı bulmalı."""
-    import base64, json as js, shutil, subprocess
-    kok = Path(__file__).resolve().parents[1]
-    veri_js, html = kok / "demo" / "veri" / "osmaniye.js", kok / "demo" / "index.html"
+class Atlandi(Exception):
+    """pytest olmadan çalışırken atlanan test (ana döngü "atlandı" yazar, "geçti" değil)."""
+
+
+def _node_veya_atla(*dosyalar):
+    import shutil
     node = shutil.which("node")
-    if not node or not veri_js.exists():
+    eksik = [str(d) for d in dosyalar if not Path(d).exists()]
+    if not node or eksik:
+        neden = "node yok" if not node else f"veri yok: {', '.join(Path(e).name for e in eksik)}"
         if "pytest" in sys.modules:
             import pytest
-            pytest.skip("node ya da demo verisi yok")
-        print("  (atlandı: node ya da demo verisi yok)"); return
-    h = html.read_text(encoding="utf-8")
-    kes = lambda bas, son: h[h.index(bas):h.index(son)]
-    kod = kes("function cozB64", "// ---------- durum") + kes("// ---------- Dijkstra", "function betaEtkin")
-    metin = veri_js.read_text(encoding="utf-8")
-    V = js.loads(metin[metin.index("{"):metin.rindex("}") + 1])
+            pytest.skip(neden)
+        raise Atlandi(neden)
+    return node
+
+
+def _demo_veri():
+    """demo/veri/osmaniye.js ve boy rasterlarını Python'da çözer (sayfanın gördüğü verinin aynısı)."""
+    import base64, json as js, zlib
+    kok = Path(__file__).resolve().parents[1]
+    oku = lambda d, bas: js.loads((lambda m: m[m.index(bas) + len(bas):].rstrip().rstrip(";"))(d.read_text(encoding="utf-8")))
+    V = oku(kok / "demo" / "veri" / "osmaniye.js", "window.VERI = ")
+    iz = V["izgara"]
+    ac = lambda s, tip: np.frombuffer(zlib.decompress(base64.b64decode(s)), tip)
+
+    def raster(dosya, ad):
+        k = oku(kok / "demo" / dosya, f"[{js.dumps(ad)}] = ")
+        pal = np.frombuffer(base64.b64decode(k["pal"]), np.float32)
+        return pal[ac(k["veri"], np.uint8 if k["tip"] == "u8" else np.uint16)].reshape(iz["H"], iz["W"])
+    return kok, V, iz, ac(iz["ornek"], np.uint32), ac(iz["baslangic"], np.uint32), raster
+
+
+def _motor_kos(node, kok, istekler):
+    import json as js, subprocess
+    girdi = js.dumps({"veri": str(kok / "demo" / "veri"), "bolge": "osmaniye", "istekler": istekler})
+    r = subprocess.run([node, str(kok / "tests" / "motor_kosu.js")], input=girdi, capture_output=True, text=True,
+                       encoding="utf-8", check=True)
+    return js.loads(r.stdout)
+
+
+def test_motor_python_esligi():
+    """Tarayıcı gölge motoru (demo/motor.js) ile Python (golge_maskesi + YolAgi.gunes_orani) aynı kenar güneş
+    oranlarını vermeli: yaz, kış, sabah/akşam; ağaçlı ve ağaçsız kaynak; gölge ve güneş modu."""
+    kok = Path(__file__).resolve().parents[1]
+    node = _node_veya_atla(kok / "demo" / "veri" / "osmaniye.js")
+    if not node:
+        return
+    kok, V, iz, ornek, baslangic, raster = _demo_veri()
+    bina = raster(V["izgara"]["bina"], "bina")
+    istekler = [("segformer_b2_hibrit", "2026-07-15", "13:00"), ("unet_r34", "2026-12-24", "12:30"),
+                ("meta", "2026-12-24", "09:10"), ("bina", "2026-03-21", "17:45"), ("unet_r34", "2026-12-24", "16:50"),
+                ("meta", "2026-12-24", "22:00"), ("unet_r34", "2026-12-24", "07:55")]  # gece ve el < 3°
+    js_ = _motor_kos(node, kok, [{"kaynak": k, "tarih": d, "saat": s} for k, d, s in istekler])
+    ag = YolAgi(None, None, None, ornek.astype(np.int64), baslangic.astype(np.int64), {}, {})
+    for (k, d, s), j in zip(istekler, js_):
+        el, az = gunes_konumu(datetime.fromisoformat(f"{d}T{s}"), iz["lat"], iz["lon"])
+        assert abs(el - j["el"]) < 1e-12 and abs(az - j["az"]) < 1e-12, (k, d, s)
+        g = golge_maskesi(bina, el, az, iz["mp"])
+        kd = next(x for x in V["kaynaklar"] if x["ad"] == k)
+        if kd["raster"]:
+            g = g | golge_maskesi(raster(kd["raster"], k), el, az, iz["mp"])
+        gunes = (~g.ravel()[ag.ornek]).astype(np.float32)
+        adet = np.diff(np.append(ag.baslangic, len(ag.ornek)))
+        taraf = (np.add.reduceat(gunes, ag.baslangic) / adet).reshape(-1, 2)
+        assert np.array_equal(taraf.min(1), np.array(j["f"])), (k, d, s, np.abs(taraf.min(1) - j["f"]).max())
+        assert np.array_equal(taraf.max(1), np.array(j["fg"])), (k, d, s)
+
+
+def test_motor_onhesap_esligi():
+    """Canlı motor, rapordaki sayıların geldiği ön-hesap tablolarını (15 Temmuz, 27 an) yeniden üretmeli.
+    Ön-hesap dosyaları (veri/osmaniye/onhesap_*.npz) repoda yok; yoksa atlanır."""
+    kok = Path(__file__).resolve().parents[1]
+    npz = {k: kok / "veri" / "osmaniye" / f"onhesap_{k}.npz" for k in ("unet_r34", "segformer_b2_hibrit", "meta")}
+    node = _node_veya_atla(kok / "demo" / "veri" / "osmaniye.js", *npz.values())
+    if not node:
+        return
+    istekler, beklenen = [], []
+    for k, yol in npz.items():
+        z = np.load(yol)
+        for i, s in enumerate(z["zaman"].tolist()):
+            istekler.append({"kaynak": k, "tarih": str(z["gun"]), "saat": s}); beklenen.append(z["tablo"][i])
+            if k == "meta":  # yalnız binalar tablosu
+                istekler.append({"kaynak": "bina", "tarih": str(z["gun"]), "saat": s}); beklenen.append(z["tablo_bina"][i])
+    for r, b, j in zip(istekler, beklenen, _motor_kos(node, kok, istekler)):
+        assert np.array_equal(np.round(np.array(j["f"]) * 255).astype(np.uint8), b), r
+
+
+def test_motor_katman_ve_dijkstra():
+    """Harita gölge katmanı (kaba ızgara) Python golge_maskesi'nin blok-en-yüksek boylu ızgaradaki sonucuyla aynı olmalı;
+    ulaşılamayan hedefte Dijkstra null döndürmeli."""
+    import json as js, subprocess
+    kok = Path(__file__).resolve().parents[1]
+    node = _node_veya_atla(kok / "demo" / "motor.js")
+    rng = np.random.default_rng(3)
+    H, W, f = 60, 48, 3
+    bina = np.where(rng.random((H, W)) < 0.04, rng.integers(5, 25, (H, W)), 0).astype(np.float32)
+    agac = np.where((rng.random((H, W)) < 0.05) & (bina == 0), 8, 0).astype(np.float32)
+    el, az = math.radians(25), math.radians(200)
+    surucu = ("const M = require(process.argv[2]); const g = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+              "const R = a => { const pal = [...new Set(a)].sort((x, y) => x - y), idx = Uint8Array.from(a, v => pal.indexOf(v));"
+              " return M.raster(idx, Float32Array.from(pal)); };\n"
+              "const K = M.kabaBoy(R(g.bina), R(g.agac), g.W, g.H, g.f);\n"
+              "const G = M.grafKur(4, Uint32Array.from([0, 2]), Uint32Array.from([1, 3]));\n"
+              "process.stdout.write(JSON.stringify({ k: Array.from(M.katmanGolgesi(K, 0.6, g.el, g.az)), w: K.w, h: K.h,"
+              " d: M.dijkstra(G, 0, 3, () => 1), d2: M.dijkstra(G, 0, 1, () => 1) }));\n")
+    gecici = kok / "tests" / "_katman.cjs"
+    gecici.write_text(surucu, encoding="utf-8")
+    try:
+        girdi = js.dumps({"bina": bina.ravel().tolist(), "agac": agac.ravel().tolist(), "W": W, "H": H, "f": f, "el": el, "az": az})
+        r = js.loads(subprocess.run([node, str(gecici), str(kok / "demo" / "motor.js")], input=girdi, capture_output=True,
+                                    text=True, encoding="utf-8", check=True).stdout)
+    finally:
+        gecici.unlink()
+    kaba = np.maximum(bina, agac)[:H // f * f, :W // f * f].reshape(H // f, f, W // f, f).max((1, 3))
+    beklenen = golge_maskesi(kaba, el, az, 0.6 * f) & (kaba <= 0)
+    assert (r["w"], r["h"]) == (W // f, H // f)
+    assert np.array_equal(np.array(r["k"], bool).reshape(r["h"], r["w"]), beklenen)
+    assert r["d"] is None and r["d2"] == [0]
+
+
+def test_js_python_rota_esligi():
+    """Sayfanın Dijkstra'sı (demo/motor.js, Node ile) ve Python graf_kur/rota aynı güneş oranlarında aynı rotayı bulmalı."""
+    import json as js, subprocess
+    kok = Path(__file__).resolve().parents[1]
+    node = _node_veya_atla(kok / "demo" / "veri" / "osmaniye.js")
+    if not node:
+        return
+    kok, V, iz, ornek, baslangic, raster = _demo_veri()
+    import base64
     coz = lambda k, t: np.frombuffer(base64.b64decode(V[k]), t)
     U, Vv, L, ana = coz("u", np.uint32), coz("v", np.uint32), coz("uzunluk", np.float32), coz("ana", np.uint8)
-    E = V["n_kenar"]
-    tablo = np.frombuffer(base64.b64decode(V["kaynaklar"][0]["tablo"]), np.uint8).reshape(-1, E)
     rng = np.random.default_rng(5)
     dugumler = np.flatnonzero(ana)
-    ciftler = [tuple(int(x) for x in rng.choice(dugumler, 2, replace=False)) for _ in range(30)]
-    zamanlar = [V["zaman"].index(z) for z in ("09:00", "13:00", "17:00")]
-    surucu = ("const window = {VERI: JSON.parse(require('fs').readFileSync(0, 'utf8'))};\nconst V = window.VERI;\n" + kod +
-              "\nconst S = {kaynak: 0, t: 0}; const cikti = [];\n"
-              f"for (const t of {zamanlar}) {{ S.t = t; for (const [a, b] of {[list(c) for c in ciftler]}) {{\n"
-              "  cikti.push([dijkstra(a, b, e => L[e]), dijkstra(a, b, e => L[e] * (1 + 3 * gunesOrani(e)))]); } }\n"
-              "console.log(JSON.stringify(cikti));\n")
+    ciftler = [[int(x) for x in rng.choice(dugumler, 2, replace=False)] for _ in range(30)]
+    anlar = [("unet_r34", "2026-07-15", "13:00"), ("meta", "2026-12-24", "12:00")]
+    oranlar = _motor_kos(node, kok, [{"kaynak": k, "tarih": d, "saat": s} for k, d, s in anlar])
+    surucu = ("const M = require(process.argv[2]); const g = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+              "const G = M.grafKur(g.N, g.U, g.V), out = [];\n"
+              "for (const o of g.oranlar) for (const [a, b] of g.ciftler) {\n"
+              "  out.push([M.dijkstra(G, a, b, e => g.L[e]), M.dijkstra(G, a, b, e => g.L[e] * (1 + 3 * o.f[e])),\n"
+              "            M.dijkstra(G, a, b, e => g.L[e] * (1 + 3 * (1 - o.fg[e])))]); }\n"
+              "process.stdout.write(JSON.stringify(out));\n")
     gecici = kok / "tests" / "_js_esligi.cjs"
     gecici.write_text(surucu, encoding="utf-8")
     try:
-        r = subprocess.run([node, str(gecici)], input=js.dumps(V), capture_output=True, text=True, encoding="utf-8", check=True)
+        girdi = js.dumps({"N": V["n_dugum"], "U": U.tolist(), "V": Vv.tolist(), "L": L.tolist(), "ciftler": ciftler, "oranlar": oranlar})
+        r = subprocess.run([node, str(gecici), str(kok / "demo" / "motor.js")], input=girdi, capture_output=True,
+                           text=True, encoding="utf-8", check=True)
     finally:
         gecici.unlink()
     js_rotalar = js.loads(r.stdout)
     i = 0
-    for t in zamanlar:
-        f = tablo[t].astype(np.float64) / 255
+    for o in oranlar:
+        f, fg = np.array(o["f"]), np.array(o["fg"])
         g = graf_kur(YolAgi(U.astype(np.int64), Vv.astype(np.int64), L, None, None, {}, {}), f, beta=3)
+        gs = graf_kur(YolAgi(U.astype(np.int64), Vv.astype(np.int64), L, None, None, {}, {}), 1 - fg, beta=3)
         for a, b in ciftler:
-            js1, js2 = js_rotalar[i]; i += 1
+            js1, js2, js3 = js_rotalar[i]; i += 1
             _, l1, _ = rota(g, a, b, "l")
             _, l2, s2 = rota(g, a, b, "c")
-            assert abs(sum(float(L[e]) for e in js1) - l1) < 1e-3, (t, a, b)  # en kısa: aynı uzunluk
-            jc = sum(float(L[e]) * (1 + 3 * f[e]) for e in js2)
-            assert abs(jc - (l2 + 3 * s2)) < 1e-3, (t, a, b)  # gölgeli: aynı en düşük maliyet
+            _, l3, s3 = rota(gs, a, b, "c")   # güneş modu: maliyet l·(1 + β·(1 − f)), gölgede kalan pay cezalı
+            assert abs(sum(float(L[e]) for e in js1) - l1) < 1e-3, (a, b)
+            assert abs(sum(float(L[e]) * (1 + 3 * f[e]) for e in js2) - (l2 + 3 * s2)) < 1e-3, (a, b)
+            assert abs(sum(float(L[e]) * (1 + 3 * (1 - fg[e])) for e in js3) - (l3 + 3 * s3)) < 1e-3, (a, b)
 
 
 if __name__ == "__main__":
     for ad, fn in list(globals().items()):
         if ad.startswith("test_"):
-            fn()
-            print("geçti:", ad)
+            try:
+                fn()
+                print("geçti:", ad)
+            except Atlandi as e:
+                print(f"atlandı: {ad} ({e})")

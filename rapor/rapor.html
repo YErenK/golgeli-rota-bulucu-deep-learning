@@ -31,7 +31,7 @@
 
 <h1>Gölgeli Rota Bulucu: Drone Görüntüsünden Ağaç Segmentasyonu ile Gölgeli Yaya Rotası</h1>
 <div class="alt">Yusuf Eren Kurul<span class="ogrno"></span> · Deep Learning dersi final projesi · Aralık 2026 ·
-  Kod ve canlı demo: <b>github.com/YErenK/golgeli-rota-bulucu-deep-learning</b></div>
+  Uygulama: <b>yerenk.github.io/golgeli-rota-bulucu-deep-learning</b> · Kod: <b>github.com/YErenK/golgeli-rota-bulucu-deep-learning</b></div>
 
 <h2>1. Problem ve katkı</h2>
 <p>Yazın yayalar için aynı iki nokta arasındaki rotalar güneşte kalınan süre bakımından çok farklı
@@ -45,7 +45,8 @@ uydu görüntüsünden) şehir içindeki küçük sokak ağaçlarını kaçırab
     kendi el etiketlerimizle Meta CHM v2, hazır restor modeli ve "yeşilse ağaçtır" kuralıyla (ExG) karşılaştırıldı.</li>
   <li>Ağaç haritası bina gölgesiyle birleştirilip saate göre gölge haritası üretildi; <b>hangi ağaç kaynağının rotayı
     ne kadar değiştirdiği</b> ölçüldü.</li>
-  <li>Hepsi tarayıcıda çalışan, kurulum gerektirmeyen bir <b>statik web demosunda</b> birleştirildi.</li>
+  <li>Hepsi kurulum gerektirmeyen bir <b>web uygulamasında</b> birleştirildi: gölge, seçilen her tarih ve dakika için tarayıcıda
+    hesaplanır, hava Open-Meteo'dan canlı gelir; yazın gölgeli, kışın güneşli rota önerilir.</li>
 </ul>
 
 <h2>2. Veri</h2>
@@ -79,11 +80,12 @@ tamamıyla eğittiği hazır SegFormer-B2 ve Meta CHM v2 (≥ 3 m).</p>
 yükseklik haritası = bina boyu + ağaç boyu (model maskesindeki ağaca sabit 8 m; <i>hibrit</i> kaynakta boy Meta'dan, Meta o noktada boy vermiyorsa yine 8 m).
 Gölge, her zemin noktasından güneşe doğru <b>ışın kaydırma (ray marching)</b> ile bulunur: k metre ötedeki engel
 k·tan(güneş yüksekliği)'nden yüksekse nokta gölgededir. Her yol parçası için güneşte kalan oran f, yolun iki kaldırımından gölgeli olanı alınarak önceden hesaplanır.
-Rota, yaya ağında Dijkstra ile şu maliyeti en aza indirir:</p>
+Rota, yaya ağında Dijkstra ile şu maliyeti en aza indirir (güneş aranırken f yerine 1 − f ve kaldırımın güneşli tarafı):</p>
 <div class="formul">maliyet = uzunluk × (1 + β<sub>etkin</sub> · f), &nbsp;&nbsp; β<sub>etkin</sub> = β · (1 − bulut)</div>
 <p>Yani Δ m'lik gölgeli bir sapma, s m güneşi siliyorsa Δ &lt; β<sub>etkin</sub>·s iken seçilir (β = 3: 1 m güneşten
-kaçmak için en çok 3 m fazla yürünür). Demo aynı Dijkstra'yı tarayıcıda çalıştırır; JS ile Python rotalarının aynı
-çıktığı otomatik testle doğrulandı (14 birim testi).</p>
+kaçmak için en çok 3 m fazla yürünür). Web uygulaması aynı ışın kaydırmayı yalnız yol örnek noktalarında (96 bin nokta)
+JavaScript ile her an için yapar (~50 ms); 27 anlık Python tablolarını bit bit yeniden ürettiği ve rotaların aynı çıktığı
+otomatik testlerle doğrulandı (17 test). Tablolardaki sayılar Python ön-hesabındandır.</p>
 
 <h2>4. Sonuçlar</h2>
 <div class="yan">
@@ -145,23 +147,22 @@ uzun olduğu için kazanç daha büyük (−135 m). Tablodaki her satır kendi g
 yanlış ağaçlardan gelir. <b>Ağaç kaynağı rotayı değiştiriyor:</b> ayrı bir 150 çiftlik karşılaştırmada modellerimizin
 rotası Meta'nın rotasıyla 13:00'te yalnız %68–71 örtüşüyor (uzunluk ağırlıklı Jaccard). Modelin haritası doğruysa, Meta'ya
 göre planlanan rota güneşte 22–27 m (%2–3) fazla kalıyor; 17:00'de bu fark 9–10 m. Ortalama fark küçük ama ölçülebilir;
-tek tek rotalarda daha büyük olabiliyor (Şekil 3'te 50 m). Meta'nın boyunu modelin maskesine eklemek (hibrit) bu sahnede
+tek tek rotalarda daha büyük olabiliyor. Meta'nın boyunu modelin maskesine eklemek (hibrit) bu sahnede
 ek kazanç sağlamıyor (ağaç boyu duyarlılığı ayrıca denenmedi). (Model ∪ Meta birleşimi de
 denendi ama el etiketinde IoU'yu 0.31'e düşürdüğü için, yani Meta'nın yanlış pozitiflerini taşıdığı için bırakıldı.)</p>
 <p><b>Duyarlılık:</b> GBA bina boyları yüksek binaları düşük tahmin eder. Bütün binalar 5 kat (16 m) sayılınca öğle
 gölgesi %23 → %37'ye çıkıyor; bu yüzden mutlak gölge oranları bina boyuna duyarlı, kaynaklar arası karşılaştırma ise
 aynı binalarla yapıldığı için adil.</p>
 
-<img src="../notlar/gorseller/demo_ekran_model.png" style="width:82%;margin:0 auto">
-<div class="cap">Şekil 3. Statik web demosu (Örnek 1, 13:00). Kırmızı kesikli: en kısa rota (1883 m, 1633 m güneşte).
-Yeşil: U-Net ağaç haritasıyla gölgeli rota (2017 m, 1296 m güneşte; +134 m yolla −336 m güneş). Beyaz noktalı: aynı
-noktalar için Meta haritasıyla bulunan rota, sokakların bir kısmında ayrılıyor. Kullanıcı kaynak, saat, bulut ve β'yı
-değiştirebilir; her şey tarayıcıda, internetsiz çalışır.</div>
+<img src="../notlar/gorseller/uygulama_ekran.png" style="width:82%;margin:0 auto">
+<div class="cap">Şekil 3. Web uygulaması (15 Temmuz 17:00, Örnek 1, zemin gölgesi mavi). Kırmızı kesikli: en kısa rota (1883 m,
+893 m güneşte). Yeşil: U-Net ağaç haritasıyla gölgeli rota (2150 m, 410 m güneşte; +267 m yolla −483 m güneş).
+"Şimdi" modunda o anki saat ve Open-Meteo havası kullanılır; tarih, saat, ağaç kaynağı, β ve bulut değiştirilebilir.</div>
 
 <h2>5. Sınırlılıklar ve sonuç</h2>
 <ul>
   <li>Görüntü kışın çekilmiş; gölge 15 Temmuz için hesaplanıyor. Yapraksız ağacın taç alanı yazın daha geniş olur,
-    sonuçlar ağaç gölgesini muhtemelen düşük tahmin eder. Ağaç boyu sabit 8 m kabul edildi.</li>
+    sonuçlar ağaç gölgesini muhtemelen düşük tahmin eder. Ağaç boyu sabit 8 m; uygulamada ağaçlar kışın da opak sayılır.</li>
   <li>El etiketi küçük (10 kare, rastgele 5'te yalnız 2 yapraksız ağaç), güven aralıkları geniş; tek etiketleyici.</li>
   <li>OSM binaları deprem sonrası görüntüyle birkaç yerde uyuşmuyor; GBA deprem öncesi veriye dayanıyor.</li>
   <li>Gölge tablosu bulutu yalnız β'yı ölçekleyerek hesaba katar; dağınık ışık ve yüzey sıcaklığı modellenmedi.</li>

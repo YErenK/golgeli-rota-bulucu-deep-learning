@@ -1,4 +1,172 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Gölgeli Rota Bulucu</title>
-<meta http-equiv="refresh" content="0; url=demo/"></head>
-<body><p><a href="demo/">Demoya git</a> · <a href="sunum/sunum.html">Sunum</a> · <a href="rapor/rapor.pdf">Rapor</a></p></body></html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gölgeli Rota Bulucu · Deep Learning dersi final projesi</title>
+<meta name="description" content="Kendi eğittiğimiz segmentasyon modelleri drone görüntüsünden ağaçları buluyor; tarayıcı, seçilen andaki güneşe göre en gölgeli ya da en güneşli yaya rotasını hesaplıyor.">
+<meta name="theme-color" content="#0b3b37">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f59e0b'/%3E%3Cpath d='M22 40c-3 0-5-2.3-5-5.2 0-2 1.1-3.6 2.6-4.4 0-3.4 2.4-5.8 5.4-5.8 1.7 0 3.2.8 4.2 2a5.6 5.6 0 0 1 8.4 4.9c1.6.8 2.6 2.4 2.6 4.2 0 2.7-2.2 5-5 5z' fill='%23059669'/%3E%3C/svg%3E">
+<style>
+  :root { --koyu: #06201d; --koyu2: #0b3b37; --vurgu: #2dd4bf; --gunes: #f59e0b; --metin: #0f172a; --soluk: #526071; --cizgi: #e2e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--metin); background: #fff; }
+  a { color: inherit; }
+  .sar { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(6,32,29,.86); backdrop-filter: blur(10px); color: #e6fffb; }
+  nav .sar { display: flex; align-items: center; gap: 22px; height: 60px; }
+  nav .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; text-decoration: none; }
+  nav .baglar { margin-left: auto; display: flex; gap: 20px; font-size: 15px; }
+  nav .baglar a { text-decoration: none; opacity: .85; } nav .baglar a:hover { opacity: 1; }
+  .hero { background: radial-gradient(1200px 600px at 85% -10%, #155e75 0%, transparent 60%), linear-gradient(160deg, var(--koyu) 0%, var(--koyu2) 100%);
+          color: #ecfeff; padding: 72px 0 90px; overflow: hidden; }
+  .hero .sar { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
+  .etiket { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+            color: var(--vurgu); background: rgba(45,212,191,.12); padding: 6px 12px; border-radius: 99px; }
+  h1 { font-size: 58px; line-height: 1.02; margin: 18px 0 18px; letter-spacing: -1.8px; }
+  h1 span { background: linear-gradient(90deg, #fcd34d, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 19px; color: #c7ece6; margin: 0 0 30px; max-width: 520px; }
+  .dugmeler { display: flex; gap: 12px; flex-wrap: wrap; }
+  .d { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 16px; transition: transform .15s; }
+  .d:hover { transform: translateY(-2px); }
+  .d.ana { background: linear-gradient(90deg, #f59e0b, #f97316); color: #1c1003; box-shadow: 0 10px 30px rgba(245,158,11,.35); }
+  .d.ikincil { background: rgba(255,255,255,.1); color: #ecfeff; border: 1px solid rgba(255,255,255,.2); }
+  .cerceve { border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.12); background: #111; transform: perspective(1600px) rotateY(-6deg); }
+  .cerceve .ust { height: 30px; background: #1f2937; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .cerceve .ust i { width: 11px; height: 11px; border-radius: 50%; background: #ef4444; } .cerceve .ust i:nth-child(2) { background: #f59e0b; } .cerceve .ust i:nth-child(3) { background: #22c55e; }
+  .cerceve img { display: block; width: 100%; }
+  .sayilar { margin-top: -46px; position: relative; }
+  .sayilar .sar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sayi { background: #fff; border: 1px solid var(--cizgi); border-radius: 16px; padding: 20px 22px; box-shadow: 0 12px 30px rgba(15,23,42,.08); }
+  .sayi b { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -1px; color: #0f766e; }
+  .sayi span { font-size: 14.5px; color: var(--soluk); }
+  section.blok { padding: 84px 0 20px; }
+  h2 { font-size: 38px; letter-spacing: -1px; margin: 0 0 12px; line-height: 1.1; }
+  .giris { color: var(--soluk); font-size: 18px; max-width: 760px; margin: 0 0 36px; }
+  .adimlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: a; }
+  .adim { border: 1px solid var(--cizgi); border-radius: 16px; padding: 22px; background: linear-gradient(180deg, #f8fafc, #fff); }
+  .adim::before { counter-increment: a; content: counter(a); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+                  background: #0f766e; color: #fff; font-weight: 800; margin-bottom: 12px; }
+  .adim h3 { margin: 0 0 6px; font-size: 18px; } .adim p { margin: 0; font-size: 15px; color: var(--soluk); }
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .iki.ters > :first-child { order: 2; }
+  .resim { border-radius: 16px; overflow: hidden; border: 1px solid var(--cizgi); box-shadow: 0 20px 50px rgba(15,23,42,.12); }
+  .resim img { display: block; width: 100%; }
+  .alt-yazi { font-size: 14px; color: var(--soluk); margin-top: 10px; }
+  ul.tik { padding: 0; list-style: none; margin: 18px 0 0; } ul.tik li { padding-left: 30px; position: relative; margin: 9px 0; }
+  ul.tik li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #0f766e; font-weight: 800; }
+  .mevsim { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .mevsim .kart { border-radius: 18px; padding: 22px; color: #fff; }
+  .mevsim .yaz { background: linear-gradient(140deg, #065f46, #0f766e); } .mevsim .kis { background: linear-gradient(140deg, #9a3412, #c2410c); }
+  .mevsim h3 { margin: 0 0 4px; font-size: 22px; } .mevsim p { margin: 0 0 14px; opacity: .92; font-size: 15.5px; }
+  .mevsim img { width: 100%; display: block; border-radius: 10px; }
+  .koyu-blok { background: linear-gradient(160deg, var(--koyu), var(--koyu2)); color: #e6fffb; padding: 80px 0; margin-top: 90px; }
+  .koyu-blok h2 { color: #fff; } .koyu-blok .giris { color: #b7e4dd; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  td, th { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
+  th { font-size: 13px; letter-spacing: .8px; text-transform: uppercase; color: #8fd3c8; }
+  td.s { font-variant-numeric: tabular-nums; font-weight: 700; } tr.biz td { color: #fde68a; }
+  .cubukt { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #2dd4bf, #a7f3d0); }
+  footer { padding: 44px 0 60px; color: var(--soluk); font-size: 14px; border-top: 1px solid var(--cizgi); }
+  footer .sar { display: flex; gap: 30px; flex-wrap: wrap; justify-content: space-between; }
+  @media (max-width: 900px) {
+    .hero .sar, .iki, .mevsim { grid-template-columns: 1fr; } .iki.ters > :first-child { order: 0; }
+    h1 { font-size: 42px; } .sayilar .sar, .adimlar { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) { .sayilar .sar, .adimlar { grid-template-columns: 1fr; } .cerceve { transform: none; } nav .baglar { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav><div class="sar">
+  <a class="logo" href="#"><svg width="28" height="28" viewBox="0 0 44 44"><circle cx="16" cy="16" r="8" fill="#f59e0b"/><path d="M22 40c-3 0-5-2.3-5-5.2 0-2 1.1-3.6 2.6-4.4 0-3.4 2.4-5.8 5.4-5.8 1.7 0 3.2.8 4.2 2a5.6 5.6 0 0 1 8.4 4.9c1.6.8 2.6 2.4 2.6 4.2 0 2.7-2.2 5-5 5z" fill="#10b981"/></svg>Gölgeli Rota Bulucu</a>
+  <div class="baglar"><a href="#nasil">Nasıl çalışır</a><a href="#model">Model</a><a href="#sonuc">Sonuçlar</a><a href="sunum/sunum.html">Sunum</a><a href="rapor/rapor.pdf">Rapor</a><a href="https://github.com/YErenK/golgeli-rota-bulucu-deep-learning">GitHub</a></div>
+</div></nav>
+
+<header class="hero"><div class="sar">
+  <div>
+    <span class="etiket">☀ <span lang="en">Deep Learning</span> dersi final projesi · Osmaniye</span>
+    <h1>Güneşe göre <span>en iyi yol</span>, şu an.</h1>
+    <p>Drone görüntüsünden ağaçları kendi eğittiğimiz derin öğrenme modelleri buluyor. Tarayıcı, şu anki güneşin yerini ve havayı alıp
+      yazın en gölgeli, kışın en güneşli yaya rotasını saniyenin onda birinde hesaplıyor.</p>
+    <div class="dugmeler"><a class="d ana" href="demo/index.html">Uygulamayı aç →</a><a class="d ikincil" href="sunum/sunum.html">▶ Sunum</a><a class="d ikincil" href="rapor/rapor.pdf">Rapor (PDF)</a></div>
+  </div>
+  <div class="cerceve"><div class="ust"><i></i><i></i><i></i></div><img src="notlar/gorseller/uygulama_ekran.png" alt="Gölgeli Rota Bulucu uygulaması: 15 Temmuz 17:00, gölgeli rota"></div>
+</div></header>
+
+<div class="sayilar"><div class="sar">
+  <div class="sayi"><b>0.65</b><span>IoU: modelimiz görmediği Osmaniye'de (hazır Meta haritası: 0.20)</span></div>
+  <div class="sayi"><b>%12 → %21–24</b><span>öğlen gölgeli yol payı: ağaçlar hesaba katılınca</span></div>
+  <div class="sayi"><b>−483 m</b><span>güneşte daha az, +267 m yol karşılığı (örnek rota, 17:00)</span></div>
+  <div class="sayi"><b>~50 ms</b><span>tarayıcıda gölge hesabı, her tarih ve dakika için</span></div>
+</div></div>
+
+<section class="blok" id="nasil"><div class="sar">
+  <h2>Nasıl çalışır?</h2>
+  <p class="giris">Gölgeyi binalar ve ağaçlar yapar. Bina boyu bilindiğinde bina gölgesi geometriden hesaplanır; asıl zorluk ağaçların nerede olduğunu bilmek. Bunu derin öğrenme çözüyor.</p>
+  <div class="adimlar">
+    <div class="adim"><h3>Ağaçları bul</h3><p>0.12 m drone ortofotosunda U-Net ve SegFormer modellerimiz her pikselin ağaç olup olmadığını tahmin eder.</p></div>
+    <div class="adim"><h3>Yükseklik haritası</h3><p>Binalar GlobalBuildingAtlas boylarıyla, ağaçlar 8 m (ya da Meta CHM boyuyla) 0.6 m ızgaraya işlenir.</p></div>
+    <div class="adim"><h3>Güneş ve gölge</h3><p>Seçilen anın güneş konumu hesaplanır; her kaldırım noktasından güneşe ışın gönderilip engele çarpıp çarpmadığına bakılır.</p></div>
+    <div class="adim"><h3>Rota</h3><p>Dijkstra, uzunluk ile güneşte (ya da gölgede) kalan payı birlikte en aza indirir. Bulutluluk Open-Meteo'dan canlı gelir.</p></div>
+  </div>
+</div></section>
+
+<section class="blok" id="model"><div class="sar iki">
+  <div>
+    <h2>Model rotayı değiştiriyor</h2>
+    <p class="giris" style="margin-bottom:10px">Hazır küresel ağaç haritası (Meta CHM v2, ~1 m) dar sokaklardaki ağaçları kaçırıyor. Modellerimiz aynı sokağı 0.12 m'de görüyor.</p>
+    <ul class="tik">
+      <li>OAM-TCD ile eğitildi (Colab T4, 4000 iterasyon, ölçek augmentasyonu); test IoU 0.77–0.78</li>
+      <li>Osmaniye'yi hiç görmedi: elle etiketlenen karelerde IoU 0.63–0.65, Meta 0.20</li>
+      <li>Model ile Meta'nın gölgeli rotaları öğlen yalnız %68–71 örtüşüyor</li>
+      <li>Uygulamada perde ile drone görüntüsü ve ağaç maskesi yan yana</li>
+    </ul>
+  </div>
+  <div><div class="resim"><img src="notlar/gorseller/uygulama_perde.png" alt="Perde: solda drone görüntüsü, sağda U-Net ağaç maskesi"></div>
+    <div class="alt-yazi">Uygulamada perde: solda ham drone görüntüsü, sağda U-Net'in bulduğu ağaçlar.</div></div>
+</div>
+<div class="sar" style="margin-top:44px"><div class="resim"><img src="notlar/gorseller/rapor_karsilastirma.png" alt="Ortofoto, el etiketi, U-Net, SegFormer ve Meta karşılaştırması"></div>
+  <div class="alt-yazi">İki örnek kare: ortofoto · el etiketi · U-Net · SegFormer · Meta CHM (kare başına IoU).</div></div>
+</section>
+
+<section class="blok"><div class="sar">
+  <h2>Yaz da kış da</h2>
+  <p class="giris">Aynı motor yılın her günü ve her dakikası için çalışır. Sıcakta gölgeli yolu, serin havada güneşli yolu önerir; seçim hissedilen sıcaklık ve UV'ye göre otomatik yapılır.</p>
+  <div class="mevsim">
+    <div class="kart yaz"><h3>☂ 15 Temmuz, 17:00</h3><p>Gölgeli rota: güneşte 483 m daha az, karşılığında 267 m fazla yol.</p><img src="notlar/gorseller/uygulama_ekran.png" alt="Yaz: gölgeli rota"></div>
+    <div class="kart kis"><h3>☀ 21 Aralık, 11:00</h3><p>Güneşli rota: güneşte 803 m daha fazla, karşılığında 305 m fazla yol.</p><img src="notlar/gorseller/uygulama_kis.png" alt="Kış: güneşli rota"></div>
+  </div>
+</div></section>
+
+<section class="koyu-blok" id="sonuc"><div class="sar iki">
+  <div>
+    <h2>Sonuçlar</h2>
+    <p class="giris">Osmaniye el etiketi (0.12 m, 5 rastgele kare, %95 güven aralığı kare bazlı bootstrap ile).</p>
+    <table>
+      <tr><th>Kaynak</th><th>IoU</th><th style="width:40%"></th></tr>
+      <tr class="biz"><td>U-Net (bizim)</td><td class="s">0.650</td><td><div class="cubukt" style="width:65%"></div></td></tr>
+      <tr class="biz"><td>SegFormer (bizim)</td><td class="s">0.632</td><td><div class="cubukt" style="width:63.2%"></div></td></tr>
+      <tr><td>restor (hazır model)</td><td class="s">0.676</td><td><div class="cubukt" style="width:67.6%;opacity:.6"></div></td></tr>
+      <tr><td>Meta CHM v2</td><td class="s">0.195</td><td><div class="cubukt" style="width:19.5%;opacity:.6"></div></td></tr>
+      <tr><td>ExG "yeşilse ağaç"</td><td class="s">0.086</td><td><div class="cubukt" style="width:8.6%;opacity:.6"></div></td></tr>
+    </table>
+  </div>
+  <div>
+    <h2 style="font-size:28px">Doğrulama</h2>
+    <ul class="tik" style="color:#d1fae5">
+      <li>Tarayıcıdaki gölge motoru, rapordaki Python hesabıyla <b>birebir</b> aynı sonucu veriyor: 15 Temmuz'un 27 anındaki bütün tablolar bit bit yeniden üretiliyor (otomatik test).</li>
+      <li>Rotalar Python (networkx) ve tarayıcı Dijkstra'sında aynı.</li>
+      <li>Eğitim görüntüleriyle sahne arasında sızıntı yok (Osmaniye ortofotosu OAM-TCD'de yok).</li>
+      <li>Bilinen sınırlar: kışın yapraksız ağaç gölgesi fazla tahmin edilir; bina boyları deprem öncesi veriye dayanır.</li>
+    </ul>
+    <div class="dugmeler" style="margin-top:26px"><a class="d ana" href="demo/index.html">Uygulamayı aç →</a><a class="d ikincil" href="https://github.com/YErenK/golgeli-rota-bulucu-deep-learning">Kaynak kod</a></div>
+  </div>
+</div></section>
+
+<footer><div class="sar">
+  <div><b>Gölgeli Rota Bulucu</b> · Deep Learning dersi final projesi · Yusuf Eren Kurul · 2026</div>
+  <div>Veri: OpenAerialMap (CC BY-NC 4.0) · © OpenStreetMap (ODbL) · GlobalBuildingAtlas (CC BY-NC 4.0) · Meta+WRI CHM v2 (CC BY 4.0) · OAM-TCD (CC BY 4.0) · Open-Meteo (CC BY 4.0)</div>
+</div></footer>
+</body>
+</html>

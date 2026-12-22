@@ -1,24 +1,36 @@
 # Gölgeli Rota Bulucu
 
-Yayalar için, seçilen **saatte** ve **bulutlulukta** en az güneşte kalınan rotayı bulan sistem.
+**Drone görüntüsünden ağaç segmentasyonu ile gölgeli yaya rotası** · Deep Learning dersi final projesi · Yusuf Eren Kurul · 2026
+
+Yayalar için, **şu anki** (ya da seçilen) güneşe ve havaya göre yazın en gölgeli, kışın en güneşli rotayı bulan web uygulaması.
 Gölge kaynakları binalar ve ağaçlardır. Ağaçları drone ortofotosundan **kendi eğittiğimiz segmentasyon modelleri**
 (U-Net-ResNet34, SegFormer-B2) çıkarır. Meta+WRI CHM v2 hazır ağaç haritası karşılaştırma ölçütü (baseline) olarak kullanılır.
 
-Sahne: **Osmaniye merkez** (OpenAerialMap drone ortofotosu, 0.12 m, 14.02.2023). Gölgeler 15 Temmuz için hesaplanır.
+Sahne: **Osmaniye merkez** (OpenAerialMap drone ortofotosu, 0.12 m, 14.02.2023). Rapordaki sayılar 15 Temmuz içindir;
+uygulama gölgeyi yılın her günü ve her dakikası için tarayıcıda hesaplar.
 
-Deep Learning dersi final projesi · Yusuf Eren Kurul · 2026
+## Uygulama
 
-## Demo
+**Tanıtım:** https://yerenk.github.io/golgeli-rota-bulucu-deep-learning/ ·
+**Uygulama:** https://yerenk.github.io/golgeli-rota-bulucu-deep-learning/demo/
 
-**Canlı demo:** https://yerenk.github.io/golgeli-rota-bulucu-deep-learning/demo/
+Yerelde `demo/index.html` dosyasını tarayıcıda açmak yeterlidir (kurulum yok). İnternet yoksa hava verisi gelmez;
+saat cihazdan alınır, gölge ve rota yine hesaplanır.
 
-Yerelde: `demo/index.html` dosyasını tarayıcıda açın. Kurulum ya da internet gerekmez.
+- **Şimdi** (varsayılan): İstanbul saati ve Open-Meteo'dan anlık bulut, sıcaklık, UV. Saat dakikada bir ilerler.
+  **Yaz günü**: rapordaki 15 Temmuz. **Tarih seç**: herhangi bir gün; 7 gün içindeyse Open-Meteo saatlik tahmini kullanılır.
+- **Ne arıyorsun?** Otomatik (hissedilen ≥ 20 °C ya da UV ≥ 6 → gölge, değilse güneş), Gölge ya da Güneş.
+- Haritada iki noktaya tıklayın ya da bir örnek seçin (`❄`: kış örneği). Kırmızı kesikli en kısa rota, yeşil gölgeli
+  (turuncu: güneşli) rotadır. Kart, yürüme süresini ve güneşte kalan farkı gösterir.
+- **Modelleri karşılaştır**: U-Net, SegFormer, SegFormer + Meta boyu, restor, Meta, yalnız binalar. Perde ile drone
+  görüntüsü ve modelin ağaç maskesi yan yana. **Ayarlar**: zemin gölgesi katmanı, bulut, β.
+- Durum adres çubuğunda: `demo/#a=1228&b=579&mod=yaz&saat=17:00&golge=1` (ayrıca `mod=plan&tarih=YYYY-MM-DD`,
+  `tercih=golge|gunes`, `bulut=0–100`, `kiyas=1`).
 
-- Haritada iki noktaya tıklayın ya da bir örnek rota seçin. Kırmızı çizgi en kısa rota, yeşil çizgi gölgeli rotadır.
-- Sol panelde ağaç kaynağını değiştirin (U-Net, SegFormer, SegFormer + Meta, restor, Meta, yalnız binalar). Önceki
-  kaynağın rotası beyaz kesikli çizgi olarak kalır, böylece modelin rotayı nasıl değiştirdiği görülür.
-- Saati, bulutu ve β'yı (güneşten kaçınma) değiştirin. `G` tuşu gölge katmanını açar.
-- URL ile durum paylaşılabilir: `index.html#a=1228&b=579&kaynak=unet_r34&saat=17:00&golge=1`.
+**Gölge motoru** (`demo/motor.js`): Python çekirdeğinin (`src/golge/`) birebir JavaScript karşılığıdır. Gölge yalnız yol
+örnek noktalarında (96 bin nokta) hesaplanır, rota başına ~25–60 ms. Python ile eşlik testleri (`tests/test_golge.py`):
+motor, 15 Temmuz'un 27 anındaki ön-hesap tablolarını bit bit yeniden üretir; kış, gece ve alçak güneş anlarında da aynı
+sonucu verir; Dijkstra rotaları networkx ile aynıdır.
 
 ## Yöntem
 
@@ -35,8 +47,10 @@ Yerelde: `demo/index.html` dosyasını tarayıcıda açın. Kurulum ya da intern
      CHM'den alınır (Meta o noktada boy vermiyorsa 8 m). Model ∪ Meta birleşimi denendi ama el etiketinde IoU'yu 0.31'e
      düşürdüğü için bırakıldı: Meta'nın yanlış pozitifleri gölgeyi şişiriyordu.
 3. **Rota:**
-   - OSM yaya ağında Dijkstra kullanılır. Maliyet: `uzunluk × (1 + β·(1 − bulut)·güneşte_kalan_oran)`.
+   - OSM yaya ağında Dijkstra kullanılır. Maliyet: `uzunluk × (1 + β·(1 − bulut)·güneşte_kalan_oran)`; güneş aranırken
+     `uzunluk × (1 + β·(1 − bulut)·(1 − güneşte_kalan_oran))`. Maliyet hiç negatif olmaz.
    - Δ m'lik gölgeli bir sapma s m güneşi siliyorsa, Δ < β_etkin·s olduğunda seçilir.
+   - Bir yol parçasının güneş payı iki kaldırımdan, gölge aranırken gölgeli olanı, güneş aranırken güneşli olanıdır.
 
 ## Sonuçlar
 
@@ -65,7 +79,7 @@ Ayrıntılar ve 10 karelik sonuçlar: `notlar/osmaniye_degerlendirme.md`.
 
 - Gölgeli yol payı ağaç hesaba katılmazsa %12, modellerle %21–24 (Meta boyuyla da %21–24), Meta CHM ile %23.
 - Gölgeli rota ortalama +46–53 m yürüyüşle güneşte 84–88 m daha az kalır (modeller ve hibritler; Meta kendi haritasında +64 / −98 m).
-- Model rotası Meta rotasıyla %68–72 örtüşür.
+- Modellerimizin rotası Meta rotasıyla %68–71 örtüşür (restor %72).
 
 Ayrıntılar: `notlar/osmaniye_rota_*.md` ve `notlar/osmaniye_rota_karsilastirma.md`.
 
@@ -83,9 +97,11 @@ python scripts/sehir_hazirla.py osmaniye --gba --agac veri/osmaniye/agac_unet_r3
 python scripts/etiket_degerlendir.py osmaniye                    # el etiketi IoU
 python scripts/rota_degerlendir.py osmaniye --kaynak unet_r34    # rota tablosu
 python scripts/rota_karsilastir.py osmaniye                      # kaynaklar arası rota karşılaştırması
-python scripts/demo_hazirla.py osmaniye                          # demo/veri/
+python scripts/demo_hazirla.py osmaniye                          # demo/veri/ (yol ağı, boy rasterları)
 python scripts/rapor_gorsel.py osmaniye                          # rapor/sunum görselleri
-python tests/test_golge.py                                       # birim testleri
+python scripts/sunum_gorsel.py osmaniye                          # sunumdaki "beş adım" görselleri
+python scripts/cikti_hazirla.py                                  # rapor.pdf, sunum.pdf, sunum.pptx (Chrome + PowerPoint)
+python tests/test_golge.py                                       # testler (JS eşlik testleri için Node gerekir)
 ```
 
 Windows konsolunda `PYTHONIOENCODING=utf-8` önerilir.
@@ -103,9 +119,10 @@ GitHub dosya sınırını aştığı ve başkasına ait olduğu için repoda yok
 | `scripts/` | Veri hazırlama, çıkarım, değerlendirme, demo üretimi |
 | `notebooks/` | Colab eğitim notebook'u (`notebook_olustur.py` ile üretilir) |
 | `modeller/` | ONNX modeller, `sonuclar.json`, eğitim eğrisi |
-| `demo/` | Statik web demosu |
+| `demo/` | Web uygulaması: `index.html`, gölge motoru `motor.js`, `veri/` |
+| `index.html` | Tanıtım sayfası (GitHub Pages kökü) |
 | `notlar/` | Sonuç tabloları ve görseller |
-| `rapor/`, `sunum/` | 3 sayfalık rapor (HTML → PDF) ve sunum: HTML (10 slayt; ← → gezinme, N notlar, F tam ekran), aynısı `sunum.pptx` (konuşmacı notlarıyla) ve PDF |
+| `rapor/`, `sunum/` | 3 sayfalık rapor (HTML → PDF) ve sunum: HTML (10 slayt, animasyonlu, canlı uygulama gömülü; ← → gezinme, N notlar, F tam ekran), görüntü tabanlı `sunum.pptx` ve PDF |
 | `deneme/` | İlk prototipler (Tekirova, Eskişehir) |
 
 ## Sınırlılıklar
@@ -116,6 +133,8 @@ GitHub dosya sınırını aştığı ve başkasına ait olduğu için repoda yok
 - GBA yüksek binaların boyunu düşük tahmin eder ve deprem öncesi veriye dayanır. Duyarlılık analizi 16 m sabit boyla
   yapıldı (`notlar/osmaniye_rota_meta_kat5.md`).
 - Ağaç boyu sabit 8 m kabul edildi. OSM'deki bazı binalar ortofotoyla uyuşmuyor.
+- Ağaçlar kışın da opak engel sayılır; yaprak döken ağaçlarda kış gölgesi fazla tahmin edilir. Kışın güneş alçak
+  olduğundan boy hataları gölgeye daha çok yansır (8 m ağaç: Temmuz öğlen ~2.3 m, Aralık öğlen ~14 m gölge).
 
 ## Veri ve lisanslar
 
@@ -127,6 +146,7 @@ GitHub dosya sınırını aştığı ve başkasına ait olduğu için repoda yok
 | Ağaç boyu haritası CHM v2 | Meta + World Resources Institute | CC BY 4.0 |
 | Bina boyları | GlobalBuildingAtlas LoD1 (TUM) | CC BY-NC 4.0 |
 | Yol ve bina geometrisi | © OpenStreetMap katkıcıları | ODbL 1.0 |
+| Hava (uygulamada canlı) | Open-Meteo | CC BY 4.0 |
 
 Ticari olmayan (NC) lisanslı veriler nedeniyle türetilmiş veriler (`veri/`, `demo/veri/`) yalnız ticari olmayan
 amaçlarla kullanılabilir.
