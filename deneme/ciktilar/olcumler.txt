@@ -1,0 +1,95 @@
+### c1
+boyut 65536 65536 kare None None sikistirma 8 bit 8 tahmin 2 bicim 1 olcek (1.1943285669558819, 1.1943285669558605) kose (3365675.2294528806, 4383204.949985147)
+seritler 65536 satir 1 dt 8 1
+kesit (1856, 1677) en yuksek agac 27.0 3 m ustu oran 0.153
+
+### c2
+egitim foto 76 test foto 36 piksel 532000 agac orani 0.33
+TEST (yeni yerler) IoU 0.53 dogruluk 0.817 | sadece yesillik kurali IoU 0.468
+Tekirova agac orani 0.269
+
+### d_siki
+kapsamdaki bina 325 agac yuksekligi: sabit 5. m, esik .75 | izgara m 0.48
+saat 11: gunes yuksekligi 59 yon 111 | yol 12.5 km, golgeli: yalniz bina %16, bina+agac %42 | 300 rota: kisa yol 837 m gunes 482 m -> golgeli yol 851 m gunes 387 m; yalniz bina bilen rota gunes 463 m (844 m); belirgin iyilesen rota %74
+saat 14: gunes yuksekligi 71 yon 223 | yol 12.5 km, golgeli: yalniz bina %14, bina+agac %35 | 300 rota: kisa yol 828 m gunes 564 m -> golgeli yol 849 m gunes 462 m; yalniz bina bilen rota gunes 538 m (835 m); belirgin iyilesen rota %80
+saat 16.5: gunes yuksekligi 43 yon 266 | yol 12.5 km, golgeli: yalniz bina %20, bina+agac %47 | 300 rota: kisa yol 841 m gunes 509 m -> golgeli yol 876 m gunes 394 m; yalniz bina bilen rota gunes 409 m (865 m); belirgin iyilesen rota %82
+ornek rota (iyi %10 icinden): [1100.  741. 1148.  525.]
+
+### d_cok_siki
+kapsamdaki bina 325 agac yuksekligi: sabit 4. m, esik .9 | izgara m 0.48
+saat 11: gunes yuksekligi 59 yon 111 | yol 12.5 km, golgeli: yalniz bina %16, bina+agac %21 | 300 rota: kisa yol 837 m gunes 679 m -> golgeli yol 850 m gunes 633 m; yalniz bina bilen rota gunes 659 m (844 m); belirgin iyilesen rota %69
+saat 14: gunes yuksekligi 71 yon 223 | yol 12.5 km, golgeli: yalniz bina %14, bina+agac %18 | 300 rota: kisa yol 828 m gunes 705 m -> golgeli yol 840 m gunes 658 m; yalniz bina bilen rota gunes 683 m (835 m); belirgin iyilesen rota %71
+saat 16.5: gunes yuksekligi 43 yon 266 | yol 12.5 km, golgeli: yalniz bina %20, bina+agac %26 | 300 rota: kisa yol 841 m gunes 674 m -> golgeli yol 866 m gunes 592 m; yalniz bina bilen rota gunes 596 m (865 m); belirgin iyilesen rota %77
+ornek rota (iyi %10 icinden): [1165.  948. 1188.  825.]
+
+### e_gevsek
+kapsamdaki bina 325 agac yuksekligi: Meta haritasi, ortanca 6.0 m, modelin agac dedigi yerde Meta 2 m alti: %30, Meta 3 m ustu yerde model agac diyor: %77 | izgara m 0.48
+saat 11: gunes yuksekligi 59 yon 111 | yol 12.5 km, golgeli: yalniz bina %16, bina+agac %62 | 300 rota: kisa yol 837 m gunes 290 m -> golgeli yol 865 m gunes 189 m; yalniz bina bilen rota gunes 271 m (844 m); belirgin iyilesen rota %81
+saat 14: gunes yuksekligi 71 yon 223 | yol 12.5 km, golgeli: yalniz bina %14, bina+agac %55 | 300 rota: kisa yol 828 m gunes 393 m -> golgeli yol 861 m gunes 247 m; yalniz bina bilen rota gunes 365 m (835 m); belirgin iyilesen rota %77
+saat 16.5: gunes yuksekligi 43 yon 266 | yol 12.5 km, golgeli: yalniz bina %20, bina+agac %64 | 300 rota: kisa yol 841 m gunes 337 m -> golgeli yol 883 m gunes 197 m; yalniz bina bilen rota gunes 224 m (865 m); belirgin iyilesen rota %81
+ornek rota (iyi %10 icinden): [ 954.  502. 1096.  239.]
+
+### e_siki
+kapsamdaki bina 325 agac yuksekligi: Meta haritasi, ortanca 8.0 m, modelin agac dedigi yerde Meta 2 m alti: %18, Meta 3 m ustu yerde model agac diyor: %49 | izgara m 0.48
+saat 11: gunes yuksekligi 59 yon 111 | yol 12.5 km, golgeli: yalniz bina %16, bina+agac %43 | 300 rota: kisa yol 837 m gunes 467 m -> golgeli yol 852 m gunes 381 m; yalniz bina bilen rota gunes 450 m (844 m); belirgin iyilesen rota %75
+saat 14: gunes yuksekligi 71 yon 223 | yol 12.5 km, golgeli: yalniz bina %14, bina+agac %35 | 300 rota: kisa yol 828 m gunes 556 m -> golgeli yol 847 m gunes 462 m; yalniz bina bilen rota gunes 533 m (835 m); belirgin iyilesen rota %76
+saat 16.5: gunes yuksekligi 43 yon 266 | yol 12.5 km, golgeli: yalniz bina %20, bina+agac %46 | 300 rota: kisa yol 841 m gunes 512 m -> golgeli yol 879 m gunes 400 m; yalniz bina bilen rota gunes 416 m (865 m); belirgin iyilesen rota %82
+ornek rota (iyi %10 icinden): [866. 603. 938. 441.]
+
+### j_acik_15Tem
+== kat varsayimi 5, agac alani %6.9, bina alani %19.3
+saat 13: gunes 72 derece, 10 m agacin golgesi 3 m | yol 115 km golgeli bina %21 bina+agac %31 | kisa 1209 m gunes 906 -> golgeli 1296 m gunes 762
+
+### j_parcali_25Tem
+== kat varsayimi 5, agac alani %6.9, bina alani %19.3
+saat 13: gunes 72 derece, 10 m agacin golgesi 3 m | yol 115 km golgeli bina %21 bina+agac %31 | kisa 1209 m gunes 906 -> golgeli 1264 m gunes 778
+
+### j_kapali_24Tem
+== kat varsayimi 5, agac alani %6.9, bina alani %19.3
+saat 13: gunes 72 derece, 10 m agacin golgesi 3 m | yol 115 km golgeli bina %21 bina+agac %31 | kisa 1209 m gunes 906 -> golgeli 1234 m gunes 805
+
+### k1
+haritada elle islenmis agac 892
+kac ayri 200 m karede 25 | karsilastirma noktasi 1484
+chm2_genis 3 m icinde >=2 m bitki: agacta %88, 30 m yanda %4 | >=3 m: agacta %85, yanda %3 | agaclarda ortanca boy 5.0 m
+chm1_genis 3 m icinde >=2 m bitki: agacta %72, 30 m yanda %2 | >=3 m: agacta %63, yanda %2 | agaclarda ortanca boy 4.0 m
+
+### k2
+== kat varsayimi 5, agac alani %9.3, bina alani %19.3
+saat 9: gunes 36 derece, 10 m agacin golgesi 14 m | yol 115 km golgeli bina %32 bina+agac %48 | kisa 1209 m gunes 665 -> golgeli 1353 m gunes 468
+saat 11: gunes 58 derece, 10 m agacin golgesi 6 m | yol 115 km golgeli bina %27 bina+agac %42 | kisa 1209 m gunes 764 -> golgeli 1346 m gunes 561
+saat 13: gunes 72 derece, 10 m agacin golgesi 3 m | yol 115 km golgeli bina %21 bina+agac %36 | kisa 1209 m gunes 822 -> golgeli 1325 m gunes 640
+saat 15: gunes 59 derece, 10 m agacin golgesi 6 m | yol 115 km golgeli bina %25 bina+agac %40 | kisa 1209 m gunes 756 -> golgeli 1330 m gunes 569
+saat 17: gunes 37 derece, 10 m agacin golgesi 13 m | yol 115 km golgeli bina %31 bina+agac %47 | kisa 1209 m gunes 657 -> golgeli 1346 m gunes 448
+saat 19: gunes 14 derece, 10 m agacin golgesi 39 m | yol 115 km golgeli bina %46 bina+agac %63 | kisa 1209 m gunes 462 -> golgeli 1388 m gunes 235
+
+### g_3
+== kat varsayimi 3, agac alani %6.9, bina alani %19.3
+saat 9: gunes 36 derece, 10 m agacin golgesi 14 m | yol 115 km golgeli bina %28 bina+agac %40 | kisa 1209 m gunes 780 -> golgeli 1320 m gunes 619
+saat 11: gunes 58 derece, 10 m agacin golgesi 6 m | yol 115 km golgeli bina %23 bina+agac %34 | kisa 1209 m gunes 873 -> golgeli 1317 m gunes 710
+saat 13: gunes 72 derece, 10 m agacin golgesi 3 m | yol 115 km golgeli bina %19 bina+agac %29 | kisa 1209 m gunes 918 -> golgeli 1292 m gunes 781
+saat 15: gunes 59 derece, 10 m agacin golgesi 6 m | yol 115 km golgeli bina %22 bina+agac %33 | kisa 1209 m gunes 870 -> golgeli 1303 m gunes 722
+saat 17: gunes 37 derece, 10 m agacin golgesi 13 m | yol 115 km golgeli bina %27 bina+agac %39 | kisa 1209 m gunes 790 -> golgeli 1353 m gunes 596
+saat 19: gunes 14 derece, 10 m agacin golgesi 39 m | yol 115 km golgeli bina %40 bina+agac %56 | kisa 1209 m gunes 585 -> golgeli 1409 m gunes 339
+
+### g_5
+== kat varsayimi 5, agac alani %6.9, bina alani %19.3
+saat 9: gunes 36 derece, 10 m agacin golgesi 14 m | yol 115 km golgeli bina %32 bina+agac %43 | kisa 1209 m gunes 744 -> golgeli 1343 m gunes 567
+saat 11: gunes 58 derece, 10 m agacin golgesi 6 m | yol 115 km golgeli bina %27 bina+agac %37 | kisa 1209 m gunes 847 -> golgeli 1320 m gunes 672
+saat 13: gunes 72 derece, 10 m agacin golgesi 3 m | yol 115 km golgeli bina %21 bina+agac %31 | kisa 1209 m gunes 906 -> golgeli 1301 m gunes 761
+saat 15: gunes 59 derece, 10 m agacin golgesi 6 m | yol 115 km golgeli bina %25 bina+agac %35 | kisa 1209 m gunes 843 -> golgeli 1309 m gunes 688
+saat 17: gunes 37 derece, 10 m agacin golgesi 13 m | yol 115 km golgeli bina %31 bina+agac %42 | kisa 1209 m gunes 752 -> golgeli 1381 m gunes 542
+saat 19: gunes 14 derece, 10 m agacin golgesi 39 m | yol 115 km golgeli bina %46 bina+agac %59 | kisa 1209 m gunes 534 -> golgeli 1413 m gunes 288
+resim (1920, 1417)
+
+### f2
+bizim formul ile NOAA formulu en buyuk fark: yukseklik 1.4 derece, yon 1.2 derece
+dis kaynak (UTC): ogle 2026-07-15T10:03:55+00:00 batis 2026-07-15T17:25:26+00:00
+bizim (TSI): ogle 13:03 batis 20:25
+cekim  2021-05-28T21:00:00.000Z 2021-05-28T22:00:00.000Z kamera DJI Mavic Mini uav
+meyve bahcesi agaclari 1.5 m: golge yonu 282 derece, en koyu yon 280, koyu oran 0.36/0.12
+meyve bahcesi agaclari 2.5 m: golge yonu 280 derece, en koyu yon 280, koyu oran 0.27/0.08
+binalar 3 m: golge yonu 262 derece, en koyu yon 280, koyu oran 0.30/0.23
+binalar 5 m: golge yonu 286 derece, en koyu yon 280, koyu oran 0.32/0.22
+saat 9: hesaplanan golge yonu 270, gunes yuksekligi 37 | saat 10: hesaplanan golge yonu 280, gunes yuksekligi 49 | saat 11: hesaplanan golge yonu 293, gunes yuksekligi 61 | saat 12: hesaplanan golge yonu 318, gunes yuksekligi 71 | saat 13: hesaplanan golge yonu 5, gunes yuksekligi 75 | saat 14: hesaplanan golge yonu 48, gunes yuksekligi 69 | saat 15: hesaplanan golge yonu 70, gunes yuksekligi 59 | saat 16: hesaplanan golge yonu 82, gunes yuksekligi 47 | saat 17: hesaplanan golge yonu 92, gunes yuksekligi 35 | saat 18: hesaplanan golge yonu 100, gunes yuksekligi 23 | 
+

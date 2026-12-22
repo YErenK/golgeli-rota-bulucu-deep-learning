@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ağaç etiketleme · Osmaniye test kareleri</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; display: flex; height: 100vh; background: #1e1e1e; color: #ddd; }
+  #yan { width: 290px; padding: 12px; overflow-y: auto; background: #262626; box-sizing: border-box; }
+  #ana { flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 12px; }
+  canvas { cursor: crosshair; image-rendering: pixelated; border: 1px solid #444; }
+  .kare { padding: 6px 8px; margin: 3px 0; border-radius: 4px; cursor: pointer; background: #333; }
+  .kare.secili { outline: 2px solid #4af; }
+  .kare.bitti { background: #234a2a; }
+  button { margin: 2px 2px 2px 0; padding: 5px 9px; background: #3a3a3a; color: #eee; border: 1px solid #555;
+           border-radius: 4px; cursor: pointer; }
+  button.aktif { background: #4a7; border-color: #6c9; }
+  h3 { margin: 14px 0 6px; font-size: 14px; color: #fff; }
+  .not { font-size: 12px; color: #aaa; line-height: 1.45; }
+  kbd { background: #444; padding: 0 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="yan">
+  <h3>Kareler</h3>
+  <div id="liste"></div>
+  <h3>Araç</h3>
+  <button id="b1" onclick="sinifSec(1)">1 · Yeşil ağaç</button>
+  <button id="b2" onclick="sinifSec(2)">2 · Yapraksız ağaç</button>
+  <button id="b3" onclick="sinifSec(3)">3 · Belirsiz</button>
+  <button id="b0" onclick="sinifSec(0)">E · Silgi</button>
+  <div style="margin-top:6px">Gölge aydınlatma: <input id="gamma" type="range" min="0" max="3" value="0" step="1">
+    <span id="gammaD">kapalı</span> <span class="not">(B)</span></div>
+  <div style="margin-top:6px">Fırça: <input id="firca" type="range" min="1" max="40" value="8"> <span id="fircaD">8</span> px</div>
+  <div style="margin-top:6px">
+    <button onclick="geriAl()">Geri al (Ctrl+Z)</button>
+    <button onclick="maskeGizle()">Maskeyi gizle (H)</button>
+  </div>
+  <div style="margin-top:6px">
+    <button onclick="bittiIsaretle()">Bu kare bitti ✓ (Enter)</button>
+  </div>
+  <h3>Kayıt</h3>
+  <button onclick="kaydet()" style="background:#2b5d9b">etiketler.json indir</button>
+  <div class="not">İş tarayıcıda otomatik saklanır (sayfayı kapatsan da kalır). Bitince indirdiğin
+    <b>etiketler.json</b>'u <code>veri/osmaniye/etiket/</code> içine koy.</div>
+  <h3>Kurallar</h3>
+  <div class="not">
+    • Ağacın <b>tepesini (taç)</b> yukarıdan göründüğü gibi boya; <b>gölgesini boyama</b>.<br>
+    • <b>1 Yeşil:</b> yapraklı/iğne yapraklı taç. <b>2 Yapraksız:</b> kışın yaprağı dökmüş ağaç; dalların
+      kapladığı dış sınırı boya.<br>
+    • Çalı, çim, saksı, sarmaşık: boyama (yaklaşık 2 m altı).<br>
+    • <b>3 Belirsiz:</b> gölgede ya da karışık, emin olamadığın yer; değerlendirmeye hiç girmez.<br>
+    • Koyu gölgede <kbd>B</kbd> ile aydınlat (gamma); ağaç yoksa kareyi boş bırakıp “bitti” de.<br>
+    • <kbd>Shift</kbd> basılıyken sürükle: serbest çizimle kapalı alan doldur (taç için hızlı).<br>
+    • <kbd>[</kbd> <kbd>]</kbd> fırça boyutu, <kbd>Z</kbd> yakınlaştırma 2×/3×, <kbd>←</kbd> <kbd>→</kbd> kare değiştir.
+  </div>
+</div>
+<div id="ana"><canvas id="c"></canvas></div>
+<script>
+const KARELER = /*KARELER*/[];
+const B = /*BOYUT*/512;
+const ANAHTAR = "golge-rota-etiket-v1";
+const RENK = { 1: [40, 255, 70], 2: [255, 60, 220], 3: [60, 160, 255] };
+const GAMMA = [1, 0.7, 0.5, 0.35], GAMMA_AD = ["kapalı", "az", "orta", "çok"];
+let gseviye = 0; const onbellek = {};
+// gamma < 1: koyu pikselleri çok, parlakları az açar (gölge içini görünür yapar, çatılar patlamaz)
+function aydinlat(i) {
+  if (gseviye === 0) return resimler[i];
+  const a = i + "_" + gseviye; if (onbellek[a]) return onbellek[a];
+  const t = document.createElement("canvas"); t.width = t.height = B; const tx = t.getContext("2d");
+  tx.drawImage(resimler[i], 0, 0); const id = tx.getImageData(0, 0, B, B), g = GAMMA[gseviye];
+  const lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = 255 * Math.pow(v / 255, g);
+  for (let k = 0; k < id.data.length; k += 4) { id.data[k] = lut[id.data[k]]; id.data[k + 1] = lut[id.data[k + 1]]; id.data[k + 2] = lut[id.data[k + 2]]; }
+  tx.putImageData(id, 0, 0); return (onbellek[a] = t);
+}
+function gammaSec(v) { gseviye = v; document.getElementById("gamma").value = v; document.getElementById("gammaD").textContent = GAMMA_AD[v]; ciz(); }
+let olcek = 2, sinif = 1, gizli = false, aktif = 0;
+const cv = document.getElementById("c"), cx = cv.getContext("2d");
+const katman = document.createElement("canvas"); katman.width = katman.height = B;
+const kx = katman.getContext("2d");
+const resimler = KARELER.map(k => { const im = new Image(); im.src = k.png; im.onload = ciz; return im; });
+let durum = KARELER.map(() => ({ m: new Uint8Array(B * B), bitti: false, gecmis: [] }));
+
+// --- kalıcı saklama: koşu uzunluğu kodlama (RLE): [değer, tekrar, değer, tekrar, ...]
+function rle(m) { const r = []; let v = m[0], n = 0;
+  for (let i = 0; i < m.length; i++) { if (m[i] === v) n++; else { r.push(v, n); v = m[i]; n = 1; } }
+  r.push(v, n); return r; }
+function rleAc(r) { const m = new Uint8Array(B * B); let i = 0;
+  for (let k = 0; k < r.length; k += 2) { m.fill(r[k], i, i + r[k + 1]); i += r[k + 1]; } return m; }
+function sakla() {
+  localStorage.setItem(ANAHTAR, JSON.stringify(KARELER.map((k, i) => ({ ad: k.ad, rle: rle(durum[i].m), bitti: durum[i].bitti }))));
+}
+(function yukle() { try { const s = JSON.parse(localStorage.getItem(ANAHTAR) || "[]");
+  s.forEach(e => { const i = KARELER.findIndex(k => k.ad === e.ad); if (i >= 0) { durum[i].m = rleAc(e.rle); durum[i].bitti = e.bitti; } });
+} catch (e) { console.warn(e); } })();
+
+function liste() {
+  document.getElementById("liste").innerHTML = KARELER.map((k, i) => {
+    const m = durum[i].m; let a = 0, b = 0, c = 0; for (const v of m) { if (v === 1) a++; else if (v === 2) b++; else if (v === 3) c++; }
+    return `<div class="kare ${i === aktif ? "secili" : ""} ${durum[i].bitti ? "bitti" : ""}" onclick="sec(${i})">
+      ${k.ad} ${durum[i].bitti ? "✓" : ""} <span class="not">yeşil %${(100 * a / m.length).toFixed(0)},
+      yapraksız %${(100 * b / m.length).toFixed(0)}${c ? `, belirsiz %${(100 * c / m.length).toFixed(0)}` : ""}</span></div>`; }).join("");
+}
+function ciz() {
+  cv.width = cv.height = B * olcek;
+  cx.imageSmoothingEnabled = false;
+  cx.drawImage(aydinlat(aktif), 0, 0, B * olcek, B * olcek);
+  if (!gizli) {
+    const id = kx.createImageData(B, B), m = durum[aktif].m;
+    for (let i = 0; i < m.length; i++) if (m[i]) { const c = RENK[m[i]];
+      id.data[4 * i] = c[0]; id.data[4 * i + 1] = c[1]; id.data[4 * i + 2] = c[2]; id.data[4 * i + 3] = 110; }
+    kx.putImageData(id, 0, 0);
+    cx.drawImage(katman, 0, 0, B * olcek, B * olcek);
+  }
+}
+function sec(i) { aktif = (i + KARELER.length) % KARELER.length; liste(); ciz(); }
+function sinifSec(s) { sinif = s; [0, 1, 2, 3].forEach(k => document.getElementById("b" + k).classList.toggle("aktif", k === s)); }
+function geriAl() { const g = durum[aktif].gecmis.pop(); if (g) { durum[aktif].m = g; sakla(); liste(); ciz(); } }
+function maskeGizle() { gizli = !gizli; ciz(); }
+function bittiIsaretle() { durum[aktif].bitti = true; sakla(); sec(aktif + 1); }
+function kaydet() {
+  const veri = { boyut: B, siniflar: { 0: "arka plan", 1: "yeşil ağaç", 2: "yapraksız ağaç", 3: "belirsiz (değerlendirme dışı)" },
+    kareler: KARELER.map((k, i) => ({ ad: k.ad, x: k.x, y: k.y, kume: k.kume, bitti: durum[i].bitti, rle: rle(durum[i].m) })) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(veri)], { type: "application/json" }));
+  a.download = "etiketler.json"; a.click();
+}
+
+// --- boyama
+let basili = false, serbest = null;
+function konum(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / olcek, (e.clientY - r.top) / olcek]; }
+function damga(x, y) {
+  const m = durum[aktif].m, R = +document.getElementById("firca").value / 2;
+  for (let j = Math.max(0, Math.floor(y - R)); j <= Math.min(B - 1, Math.ceil(y + R)); j++)
+    for (let i = Math.max(0, Math.floor(x - R)); i <= Math.min(B - 1, Math.ceil(x + R)); i++)
+      if ((i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 <= R * R) m[j * B + i] = sinif;
+}
+let son = null;
+cv.addEventListener("mousedown", e => {
+  durum[aktif].gecmis.push(durum[aktif].m.slice()); if (durum[aktif].gecmis.length > 30) durum[aktif].gecmis.shift();
+  basili = true; const p = konum(e);
+  if (e.shiftKey) { serbest = [p]; } else { damga(...p); son = p; ciz(); }
+});
+cv.addEventListener("mousemove", e => {
+  if (!basili) return; const p = konum(e);
+  if (serbest) { serbest.push(p); const q = serbest[serbest.length - 2];
+    cx.strokeStyle = "#ff0"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(q[0] * olcek, q[1] * olcek); cx.lineTo(p[0] * olcek, p[1] * olcek); cx.stroke(); return; }
+  const d = Math.hypot(p[0] - son[0], p[1] - son[1]), n = Math.max(1, Math.ceil(d));
+  for (let k = 1; k <= n; k++) damga(son[0] + (p[0] - son[0]) * k / n, son[1] + (p[1] - son[1]) * k / n);
+  son = p; ciz();
+});
+window.addEventListener("mouseup", () => {
+  if (!basili) return; basili = false;
+  if (serbest && serbest.length > 2) {  // serbest çizgiyi kapat ve içini doldur
+    const t = document.createElement("canvas"); t.width = t.height = B; const tx = t.getContext("2d");
+    tx.beginPath(); tx.moveTo(...serbest[0]); serbest.forEach(p => tx.lineTo(...p)); tx.closePath(); tx.fill();
+    const a = tx.getImageData(0, 0, B, B).data, m = durum[aktif].m;
+    for (let i = 0; i < m.length; i++) if (a[4 * i + 3] > 127) m[i] = sinif;
+  }
+  serbest = null; sakla(); liste(); ciz();
+});
+document.getElementById("gamma").oninput = e => gammaSec(+e.target.value);
+document.getElementById("firca").oninput = e => document.getElementById("fircaD").textContent = e.target.value;
+window.addEventListener("keydown", e => {
+  const f = document.getElementById("firca");
+  if (e.ctrlKey && e.key === "z") { geriAl(); e.preventDefault(); }
+  else if (e.key === "1") sinifSec(1); else if (e.key === "2") sinifSec(2); else if (e.key === "3") sinifSec(3);
+  else if (e.key === "b" || e.key === "B") gammaSec((gseviye + 1) % 4);
+  else if (e.key === "e" || e.key === "E" || e.key === "0") sinifSec(0);
+  else if (e.key === "h" || e.key === "H") maskeGizle();
+  else if (e.key === "[") { f.value = Math.max(1, +f.value - 2); f.oninput({ target: f }); }
+  else if (e.key === "]") { f.value = Math.min(40, +f.value + 2); f.oninput({ target: f }); }
+  else if (e.key === "z" || e.key === "Z") { olcek = olcek === 2 ? 3 : 2; ciz(); }
+  else if (e.key === "ArrowRight") sec(aktif + 1); else if (e.key === "ArrowLeft") sec(aktif - 1);
+  else if (e.key === "Enter") bittiIsaretle();
+});
+sinifSec(1); liste();
+</script>
+</body>
+</html>

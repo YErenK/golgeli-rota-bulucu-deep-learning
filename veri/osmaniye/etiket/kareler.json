@@ -1,0 +1,79 @@
+{
+ "boyut": 512,
+ "s": 0.14929107086948487,
+ "x0": 4033964.167750176,
+ "y0": 4450545.971904388,
+ "kareler": [
+  {
+   "ad": "k01",
+   "y": 5728,
+   "x": 4802,
+   "kume": "meta_agacli",
+   "meta_orani": 0.272
+  },
+  {
+   "ad": "k02",
+   "y": 4038,
+   "x": 631,
+   "kume": "meta_agacli",
+   "meta_orani": 0.191
+  },
+  {
+   "ad": "k03",
+   "y": 12314,
+   "x": 10415,
+   "kume": "meta_agacli",
+   "meta_orani": 0.188
+  },
+  {
+   "ad": "k04",
+   "y": 10692,
+   "x": 1344,
+   "kume": "meta_agacli",
+   "meta_orani": 0.243
+  },
+  {
+   "ad": "k05",
+   "y": 7503,
+   "x": 4484,
+   "kume": "meta_agacli",
+   "meta_orani": 0.232
+  },
+  {
+   "ad": "k06",
+   "y": 4243,
+   "x": 12472,
+   "kume": "rastgele",
+   "meta_orani": 0.132,
+   "not": "enkaz/hasarlı çatılar var (kullanıcı gözlemi); enkaz = arka plan"
+  },
+  {
+   "ad": "k07",
+   "y": 6082,
+   "x": 10322,
+   "kume": "rastgele",
+   "meta_orani": 0.014
+  },
+  {
+   "ad": "k08",
+   "y": 10426,
+   "x": 2828,
+   "kume": "rastgele",
+   "meta_orani": 0.035
+  },
+  {
+   "ad": "k09",
+   "y": 828,
+   "x": 3197,
+   "kume": "rastgele",
+   "meta_orani": 0.004
+  },
+  {
+   "ad": "k10",
+   "y": 779,
+   "x": 2230,
+   "kume": "rastgele",
+   "meta_orani": 0.102
+  }
+ ]
+}

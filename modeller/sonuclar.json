@@ -1,0 +1,398 @@
+{
+ "ayar": {
+  "egitim_parcalari": 2,
+  "kirp": 512,
+  "olcek": [
+   0.65,
+   1.15
+  ],
+  "batch": 8,
+  "iterasyon": {
+   "unet_r34": 4000,
+   "segformer_b2": 4000
+  },
+  "lr": {
+   "unet_r34": 0.0003,
+   "segformer_b2": 0.0002
+  },
+  "dogrulama_her": 500,
+  "tohum": 42
+ },
+ "test": {
+  "ExG kuralı": {
+   "IoU": 0.45284305935813146,
+   "F1": 0.6233888188283713,
+   "kesinlik": 0.5064098898368096,
+   "duyarlilik": 0.8106450046580231,
+   "dogruluk": 0.7473229134544425
+  },
+  "unet_r34": {
+   "IoU": 0.7652495765774234,
+   "F1": 0.8670157316351123,
+   "kesinlik": 0.8597513773960198,
+   "duyarlilik": 0.8744038903218445,
+   "dogruluk": 0.9308031506853386
+  },
+  "segformer_b2": {
+   "IoU": 0.7817796455635572,
+   "F1": 0.8775267441292258,
+   "kesinlik": 0.8784296697069689,
+   "duyarlilik": 0.8766256728546289,
+   "dogruluk": 0.9368757783416192
+  },
+  "restor_b2": {
+   "IoU": 0.8045360778133306,
+   "F1": 0.8916818984170573,
+   "kesinlik": 0.8962736341324062,
+   "duyarlilik": 0.8871369711096797,
+   "dogruluk": 0.9443989853652571
+  }
+ },
+ "test_biyom": {
+  "ExG kuralı": {
+   "?": 0.3494966364587459,
+   "Scandinavian and Russian taiga": 0.19483736169881577,
+   "Northern Zanzibar-Inhambane coastal forest mosaic": 0.5716999614921761,
+   "Taiheiyo evergreen forests": 0.4885732013123597,
+   "Bahia coastal forests": 0.6970817257524979,
+   "Po Basin mixed forests": 0.18682847502310354,
+   "East European forest steppe": 0.06735909337550273,
+   "Pannonian mixed forests": 0.2220898828923347,
+   "Sumatran lowland rain forests": 0.7668010257500577,
+   "Mesoamerican Gulf-Caribbean mangroves": 0.9074224269083639,
+   "Cerrado": 0.524018269814793,
+   "Sarmatic mixed forests": 0.4765190278172409,
+   "Puget lowland forests": 0.4928508382959724,
+   "North Atlantic moist mixed forests": 0.0003603032297605476,
+   "Middle Atlantic coastal forests": 0.12790539943307572,
+   "North Island temperate forests": 0.05157091791716732,
+   "Crimean Submediterranean forest complex": 0.13789209392187637,
+   "Ecuadorian dry forests": 0.5277768629878941,
+   "Lower Gangetic Plains moist deciduous forests": 0.41379914744400503,
+   "Nihonkai montane deciduous forests": 0.25588755468283747,
+   "Tongan tropical moist forests": 0.6485374964761986,
+   "Eastern Guinean forests": 0.5267000493966251,
+   "Irrawaddy moist deciduous forests": 0.4698462566766474,
+   "Mount Lofty woodlands": 0.04847217518677041,
+   "Sonoran desert": 0.057233913507538675,
+   "Northeastern coastal forests": 0.16499167945101978,
+   "Mindanao-Eastern Visayas rain forests": 0.14385369965431055,
+   "Alps conifer and mixed forests": 0.0,
+   "California interior chaparral and woodlands": 0.5041654558059043,
+   "Lesser Antillean dry forests": 0.7305273685875048,
+   "Cauca Valley montane forests": 0.703022904076885,
+   "Serra do Mar coastal forests": 0.17838425054374646,
+   "New England-Acadian forests": 0.6840623838130834,
+   "Atlantic mixed forests": 0.2728682259925381,
+   "Humid Pampas": 0.14649388373214667,
+   "Hispaniolan moist forests": 0.5192364753881206,
+   "Luzon rain forests": 0.47771215691024993,
+   "Eastern Cordillera real montane forests": 0.2491551885041676,
+   "Eastern Australian temperate forests": 0.04922225787065915,
+   "Guinean forest-savanna mosaic": 0.6921406050094172,
+   "Western European broadleaf forests": 0.04152028284710511
+  },
+  "unet_r34": {
+   "?": 0.7649410272108788,
+   "Scandinavian and Russian taiga": 0.6184493365947669,
+   "Northern Zanzibar-Inhambane coastal forest mosaic": 0.7520837671998326,
+   "Taiheiyo evergreen forests": 0.8414827672310782,
+   "Bahia coastal forests": 0.9471501157935542,
+   "Po Basin mixed forests": 0.5332113096199931,
+   "East European forest steppe": 0.4786206561832654,
+   "Pannonian mixed forests": 0.486661048311323,
+   "Sumatran lowland rain forests": 0.8863126624603602,
+   "Mesoamerican Gulf-Caribbean mangroves": 0.9659943937947792,
+   "Cerrado": 0.7618234280151428,
+   "Sarmatic mixed forests": 0.7999445572376044,
+   "Puget lowland forests": 0.7543733956828247,
+   "North Atlantic moist mixed forests": 0.0,
+   "Middle Atlantic coastal forests": 0.6501085497540365,
+   "North Island temperate forests": 0.052492616794177153,
+   "Crimean Submediterranean forest complex": 0.7219075623134845,
+   "Ecuadorian dry forests": 0.7234083415376715,
+   "Lower Gangetic Plains moist deciduous forests": 0.6144904922178404,
+   "Nihonkai montane deciduous forests": 0.7729143343056754,
+   "Tongan tropical moist forests": 0.9932847542145824,
+   "Eastern Guinean forests": 0.6997386879004579,
+   "Irrawaddy moist deciduous forests": 0.7391312426970688,
+   "Mount Lofty woodlands": 0.7030228379446292,
+   "Sonoran desert": 0.7278275426506101,
+   "Northeastern coastal forests": 0.6181186200908387,
+   "Mindanao-Eastern Visayas rain forests": 0.4440713579157248,
+   "Alps conifer and mixed forests": 0.0,
+   "California interior chaparral and woodlands": 0.8190981318942686,
+   "Lesser Antillean dry forests": 0.845244732028764,
+   "Cauca Valley montane forests": 0.9579919767992682,
+   "Serra do Mar coastal forests": 0.6199495458078415,
+   "New England-Acadian forests": 0.8091765139415341,
+   "Atlantic mixed forests": 0.7860938486172773,
+   "Humid Pampas": 0.5756669728587824,
+   "Hispaniolan moist forests": 0.657646614942936,
+   "Luzon rain forests": 0.9248005983355204,
+   "Eastern Cordillera real montane forests": 0.642610997353044,
+   "Eastern Australian temperate forests": 0.8711917323763843,
+   "Guinean forest-savanna mosaic": 0.4329875999139435,
+   "Western European broadleaf forests": 0.3944242251666237
+  },
+  "segformer_b2": {
+   "?": 0.7721518063596976,
+   "Scandinavian and Russian taiga": 0.5792118559223668,
+   "Northern Zanzibar-Inhambane coastal forest mosaic": 0.7698171080468663,
+   "Taiheiyo evergreen forests": 0.8532341784350879,
+   "Bahia coastal forests": 0.9645597473972161,
+   "Po Basin mixed forests": 0.5519467325958081,
+   "East European forest steppe": 0.4956038527781616,
+   "Pannonian mixed forests": 0.5713548967635813,
+   "Sumatran lowland rain forests": 0.8820454906984467,
+   "Mesoamerican Gulf-Caribbean mangroves": 0.9610664724900633,
+   "Cerrado": 0.6581084622092443,
+   "Sarmatic mixed forests": 0.8293809956798628,
+   "Puget lowland forests": 0.779611050011105,
+   "North Atlantic moist mixed forests": 0.0,
+   "Middle Atlantic coastal forests": 0.6506057631843755,
+   "North Island temperate forests": 0.05901656817015261,
+   "Crimean Submediterranean forest complex": 0.7191862124862357,
+   "Ecuadorian dry forests": 0.7284470697367765,
+   "Lower Gangetic Plains moist deciduous forests": 0.5898398334804972,
+   "Nihonkai montane deciduous forests": 0.7634861327291371,
+   "Tongan tropical moist forests": 0.9948060854190746,
+   "Eastern Guinean forests": 0.7526422988162889,
+   "Irrawaddy moist deciduous forests": 0.7200163911998588,
+   "Mount Lofty woodlands": 0.7482969540487238,
+   "Sonoran desert": 0.777979413151408,
+   "Northeastern coastal forests": 0.7180395576155294,
+   "Mindanao-Eastern Visayas rain forests": 0.4199269244241851,
+   "Alps conifer and mixed forests": 0.0,
+   "California interior chaparral and woodlands": 0.816130991327735,
+   "Lesser Antillean dry forests": 0.8288524217830462,
+   "Cauca Valley montane forests": 0.9033305833361395,
+   "Serra do Mar coastal forests": 0.6205875454882468,
+   "New England-Acadian forests": 0.8043928982127742,
+   "Atlantic mixed forests": 0.7896855864454189,
+   "Humid Pampas": 0.609716054335724,
+   "Hispaniolan moist forests": 0.7745389433254876,
+   "Luzon rain forests": 0.9343279984102733,
+   "Eastern Cordillera real montane forests": 0.6645127979057149,
+   "Eastern Australian temperate forests": 0.8555961326872206,
+   "Guinean forest-savanna mosaic": 0.8170359246731901,
+   "Western European broadleaf forests": 0.3918760078952454
+  },
+  "restor_b2": {
+   "?": 0.8502036044294481,
+   "Scandinavian and Russian taiga": 0.6925198350952478,
+   "Northern Zanzibar-Inhambane coastal forest mosaic": 0.7558825728132237,
+   "Taiheiyo evergreen forests": 0.8674506236554951,
+   "Bahia coastal forests": 0.9692570743576844,
+   "Po Basin mixed forests": 0.7159318658593148,
+   "East European forest steppe": 0.6307257312467299,
+   "Pannonian mixed forests": 0.7417033384955488,
+   "Sumatran lowland rain forests": 0.901363153143891,
+   "Mesoamerican Gulf-Caribbean mangroves": 0.9684781475478866,
+   "Cerrado": 0.6223051452652557,
+   "Sarmatic mixed forests": 0.8601563738754237,
+   "Puget lowland forests": 0.8483657270604295,
+   "North Atlantic moist mixed forests": 0.0,
+   "Middle Atlantic coastal forests": 0.7352151014364842,
+   "North Island temperate forests": 0.0616048088559748,
+   "Crimean Submediterranean forest complex": 0.77739737811103,
+   "Ecuadorian dry forests": 0.7594396156465472,
+   "Lower Gangetic Plains moist deciduous forests": 0.6173005625789777,
+   "Nihonkai montane deciduous forests": 0.8159005942268291,
+   "Tongan tropical moist forests": 0.9979934625911062,
+   "Eastern Guinean forests": 0.703040815917895,
+   "Irrawaddy moist deciduous forests": 0.7323695486279005,
+   "Mount Lofty woodlands": 0.817782847876608,
+   "Sonoran desert": 0.7646699502943016,
+   "Northeastern coastal forests": 0.7172374702550829,
+   "Mindanao-Eastern Visayas rain forests": 0.47093686050575595,
+   "Alps conifer and mixed forests": 0.0,
+   "California interior chaparral and woodlands": 0.8303812353183758,
+   "Lesser Antillean dry forests": 0.8482371514329513,
+   "Cauca Valley montane forests": 0.9528468433181503,
+   "Serra do Mar coastal forests": 0.6433311115607555,
+   "New England-Acadian forests": 0.8093849370091372,
+   "Atlantic mixed forests": 0.8194858035704016,
+   "Humid Pampas": 0.7633096095847856,
+   "Hispaniolan moist forests": 0.6222927027690797,
+   "Luzon rain forests": 0.9423173801331061,
+   "Eastern Cordillera real montane forests": 0.7894606463236122,
+   "Eastern Australian temperate forests": 0.8746377154929401,
+   "Guinean forest-savanna mosaic": 0.7999651751122601,
+   "Western European broadleaf forests": 0.5293101124201331
+  }
+ },
+ "olcek": {
+  "unet_r34": {
+   "0.10 m": 0.7822578669916235,
+   "0.12 m": 0.7824052068658516,
+   "0.20 m": 0.7587359504132106
+  },
+  "segformer_b2": {
+   "0.10 m": 0.795810156315811,
+   "0.12 m": 0.7990603089764041,
+   "0.20 m": 0.7798519221419743
+  },
+  "restor_b2": {
+   "0.10 m": 0.8364057144212637,
+   "0.12 m": 0.826730885586047,
+   "0.20 m": 0.7999962221397612
+  }
+ },
+ "gecmis": {
+  "unet_r34": [
+   {
+    "it": 500,
+    "kayip": 0.9096261262893677,
+    "IoU": 0.5020742770475703,
+    "F1": 0.6685079223038579,
+    "kesinlik": 0.8991725094227899,
+    "duyarlilik": 0.5320270930268381,
+    "dogruluk": 0.836072119270883
+   },
+   {
+    "it": 1000,
+    "kayip": 0.7090252637863159,
+    "IoU": 0.6768534222382828,
+    "F1": 0.8072899077067944,
+    "kesinlik": 0.7671562281147125,
+    "duyarlilik": 0.8518545701916985,
+    "dogruluk": 0.8736448714403602
+   },
+   {
+    "it": 1500,
+    "kayip": 0.6973785758018494,
+    "IoU": 0.6805801990858689,
+    "F1": 0.809934806391343,
+    "kesinlik": 0.7642146134801102,
+    "duyarlilik": 0.8614736555927255,
+    "dogruluk": 0.8743834069104699
+   },
+   {
+    "it": 2000,
+    "kayip": 0.5937381982803345,
+    "IoU": 0.7187843424714719,
+    "F1": 0.8363868866037243,
+    "kesinlik": 0.8155428182443715,
+    "duyarlilik": 0.8583243886342192,
+    "dogruluk": 0.8956686500611344
+   },
+   {
+    "it": 2500,
+    "kayip": 0.9249086976051331,
+    "IoU": 0.7334728517059951,
+    "F1": 0.8462467133351973,
+    "kesinlik": 0.8729936607739976,
+    "duyarlilik": 0.8210900002167416,
+    "dogruluk": 0.9073019376615199
+   },
+   {
+    "it": 3000,
+    "kayip": 0.6939014196395874,
+    "IoU": 0.7403659023865856,
+    "F1": 0.8508163730067483,
+    "kesinlik": 0.8306071729669202,
+    "duyarlilik": 0.8720335019405113,
+    "dogruluk": 0.904989637979647
+   },
+   {
+    "it": 3500,
+    "kayip": 0.6693854331970215,
+    "IoU": 0.7593191143095052,
+    "F1": 0.863196572052844,
+    "kesinlik": 0.8538852923122272,
+    "duyarlilik": 0.8727131622319007,
+    "dogruluk": 0.9140568477351491
+   },
+   {
+    "it": 4000,
+    "kayip": 0.4940807819366455,
+    "IoU": 0.7565987898199672,
+    "F1": 0.861436082279791,
+    "kesinlik": 0.8554736099273,
+    "duyarlilik": 0.8674822523614386,
+    "dogruluk": 0.9132957923703078
+   }
+  ],
+  "segformer_b2": [
+   {
+    "it": 500,
+    "kayip": 0.6406896114349365,
+    "IoU": 0.7404509793925933,
+    "F1": 0.8508725475864953,
+    "kesinlik": 0.863888411616144,
+    "duyarlilik": 0.8382430717206254,
+    "dogruluk": 0.9087116117399883
+   },
+   {
+    "it": 1000,
+    "kayip": 0.540065586566925,
+    "IoU": 0.6839120629241666,
+    "F1": 0.8122895226922143,
+    "kesinlik": 0.7645616836011935,
+    "duyarlilik": 0.866372939555529,
+    "dogruluk": 0.8755958060908123
+   },
+   {
+    "it": 1500,
+    "kayip": 0.7219111919403076,
+    "IoU": 0.7177209723024903,
+    "F1": 0.8356665417438937,
+    "kesinlik": 0.8338381635062883,
+    "duyarlilik": 0.8375029558653047,
+    "dogruluk": 0.89766320561975
+   },
+   {
+    "it": 2000,
+    "kayip": 1.0316295623779297,
+    "IoU": 0.7114962403172306,
+    "F1": 0.8314318472418646,
+    "kesinlik": 0.8867097565252262,
+    "duyarlilik": 0.7826415966947066,
+    "dogruluk": 0.9014028688756431
+   },
+   {
+    "it": 2500,
+    "kayip": 0.6176139712333679,
+    "IoU": 0.7373883601914556,
+    "F1": 0.8488468981226481,
+    "kesinlik": 0.7967675903962264,
+    "duyarlilik": 0.9082104732570102,
+    "dogruluk": 0.8995091120402018
+   },
+   {
+    "it": 3000,
+    "kayip": 0.508305549621582,
+    "IoU": 0.7560705626515486,
+    "F1": 0.8610936015121543,
+    "kesinlik": 0.8828006975249253,
+    "duyarlilik": 0.840428393741086,
+    "dogruluk": 0.9157586950596756
+   },
+   {
+    "it": 3500,
+    "kayip": 0.9568469524383545,
+    "IoU": 0.7577851804780072,
+    "F1": 0.8622045388640007,
+    "kesinlik": 0.8833887505335274,
+    "duyarlilik": 0.8420125541188039,
+    "dogruluk": 0.9163827934885412
+   },
+   {
+    "it": 4000,
+    "kayip": 0.47458696365356445,
+    "IoU": 0.7617945520320464,
+    "F1": 0.8647938559616906,
+    "kesinlik": 0.876218911564225,
+    "duyarlilik": 0.8536629090341413,
+    "dogruluk": 0.9170678883064084
+   }
+  ]
+ },
+ "exg_esik": 0.06,
+ "veri": {
+  "egitim": 946,
+  "dogrulama": 246,
+  "test": 439
+ }
+}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gölgeli Rota Bulucu — Proje Raporu</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #111827; margin: 0; }
+  h1 { font-size: 16pt; margin: 0 0 2px; letter-spacing: -0.2px; }
+  .alt { color: #475569; font-size: 9pt; margin-bottom: 8px; border-bottom: 1.5px solid #0f766e; padding-bottom: 6px; }
+  h2 { font-size: 11pt; margin: 9px 0 3px; color: #0f766e; }
+  h3 { font-size: 9.8pt; margin: 6px 0 2px; }
+  p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
+  ul { margin: 0 0 5px; padding-left: 16px; } li { margin-bottom: 1px; }
+  table { border-collapse: collapse; font-size: 8.6pt; margin: 3px 0 4px; }
+  th, td { border-bottom: 1px solid #d1d5db; padding: 1.5px 6px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; border-bottom: 1.5px solid #94a3b8; }
+  tr.biz td { background: #ecfdf5; }
+  .cap { font-size: 8.3pt; color: #475569; margin: 1px 0 6px; text-align: left; }
+  .yan { display: flex; gap: 12px; align-items: flex-start; }
+  .yan > div { flex: 1; min-width: 0; }
+  img { display: block; max-width: 100%; }
+  .formul { font-family: Cambria, "Times New Roman", serif; font-size: 10.2pt; text-align: center; margin: 3px 0 5px; }
+  .kaynak { font-size: 7.9pt; color: #334155; } .kaynak li { margin-bottom: 0; }
+  h2, h3 { break-after: avoid; } .nw { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<h1>Gölgeli Rota Bulucu: Drone Görüntüsünden Ağaç Segmentasyonu ile Gölgeli Yaya Rotası</h1>
+<div class="alt">Yusuf Eren Kurul<span class="ogrno"></span> · Deep Learning dersi final projesi · Aralık 2026 ·
+  Kod ve canlı demo: <b>github.com/YErenK/golgeli-rota-bulucu-deep-learning</b></div>
+
+<h2>1. Problem ve katkı</h2>
+<p>Yazın yayalar için aynı iki nokta arasındaki rotalar güneşte kalınan süre bakımından çok farklı
+olabilir. Gölgeyi binalar ve ağaçlar yapar. Bina boyu bilindiğinde bina gölgesi geometriden (güneş açısı ve bina boyu) hesaplanabilir;
+asıl zorluk <b>ağaçların nerede olduğunu</b> bilmektir. Hazır küresel ağaç haritaları (ör. Meta+WRI CHM v2, ~1 m,
+uydu görüntüsünden) şehir içindeki küçük sokak ağaçlarını kaçırabilir. Bu projede:</p>
+<ul>
+  <li>Açık bir veri setinde (OAM-TCD) <b>bir CNN (U-Net-ResNet34) ve bir Transformer (SegFormer-B2)</b> ağaç
+    segmentasyon modeli eğitildi ve aynı koşulda karşılaştırıldı.</li>
+  <li>Modeller eğitimde hiç görmedikleri bir Türk şehrine, <b>Osmaniye merkezin drone ortofotosuna</b> uygulandı ve
+    kendi el etiketlerimizle Meta CHM v2, hazır restor modeli ve "yeşilse ağaçtır" kuralıyla (ExG) karşılaştırıldı.</li>
+  <li>Ağaç haritası bina gölgesiyle birleştirilip saate göre gölge haritası üretildi; <b>hangi ağaç kaynağının rotayı
+    ne kadar değiştirdiği</b> ölçüldü.</li>
+  <li>Hepsi tarayıcıda çalışan, kurulum gerektirmeyen bir <b>statik web demosunda</b> birleştirildi.</li>
+</ul>
+
+<h2>2. Veri</h2>
+<ul>
+  <li><b>OAM-TCD</b> (restor/tcd, CC BY 4.0): 0.1 m/piksel, 2048×2048 drone/hava görüntüleri ve insan etiketli ağaç
+    maskeleri. Colab süresi nedeniyle eğitim kümesinin 2/7'si kullanıldı: 946 eğitim, 246 doğrulama görüntüsü;
+    test kümesinin tamamı (439 görüntü).</li>
+  <li><b>Osmaniye ortofotosu</b> (OpenAerialMap, CC BY-NC 4.0): 0.119 m, 14.02.2023, 14848×15360 piksel (~1.8×1.8 km).
+    Kışın ve depremden hemen sonra çekilmiş: ağaçların bir kısmı yapraksız, yer yer enkaz ve çadır var.</li>
+  <li><b>Yol ve binalar</b>: OpenStreetMap (71 km yaya yolu, 1823 parça). <b>Bina boyu</b>: OSM etiketi, yoksa
+    GlobalBuildingAtlas LoD1 (en az 3 m), o da yoksa 5 kat. <b>Meta CHM v2</b>: karşılaştırma ölçütü ve hibrit
+    kaynakta ağaç boyu.</li>
+  <li><b>El etiketi</b>: modelden bağımsız, sabit tohumla seçilen 10 kare (512 px ≈ 61 m). 5'i tamamen rastgele,
+    5'i Meta'nın ağaç gördüğü yerlerden. Sınıflar: yapraklı ağaç, yapraksız ağaç, arka plan, belirsiz (değerlendirme dışı).</li>
+</ul>
+
+<h2>3. Yöntem</h2>
+<h3>3.1 Ağaç segmentasyonu</h3>
+<p>U-Net-ResNet34 ve SegFormer-B2 (MiT-B2), ImageNet ağırlıklarından başlatılıp ikili segmentasyon (ağaç / değil)
+için eğitildi (<i>segmentation_models_pytorch</i>). Kayıp fonksiyonu <b>BCE + Dice</b>: BCE piksel sınıfını, Dice
+doğrudan örtüşmeyi büyütür ve sınıf dengesizliğine dayanıklıdır. 512 px rastgele kırpma, <b>ölçek augmentasyonu
+0.65–1.15</b> (Osmaniye 0.12 m, TCD 0.10 m), 90° döndürme/çevirme, parlaklık-kontrast oynatma; AdamW (wd <span class="nw">1e-4</span>),
+OneCycle öğrenme oranı (U-Net <span class="nw">3e-4</span>, SegFormer <span class="nw">2e-4</span>), batch 8, 4000 iterasyon, karışık hassasiyet (AMP), T4 GPU; en iyi doğrulama IoU'lu ağırlık seçildi.
+Eğitim Colab'da, her 500 iterasyonda Google Drive'a checkpoint alınarak yapıldı. Modeller ONNX'e aktarılıp laptopta
+CPU'da çalıştırıldı (onnxruntime; 1024 px pencere, 128 px örtüşme; U-Net 4 dk, SegFormer 13 dk); olasılık 4×4 blok ortalamasıyla 0.48 m'ye, sonra alan ortalamasıyla 0.6 m ızgaraya indirgenir.
+Karşılaştırma ölçütleri: ExG kuralı (2g−r−b eşiği doğrulama kümesinde seçildi: 0.06), restor'un aynı veri setinin
+tamamıyla eğittiği hazır SegFormer-B2 ve Meta CHM v2 (≥ 3 m).</p>
+
+<h3>3.2 Gölge ve rota</h3>
+<p>Güneş konumu NOAA formülleriyle hesaplanır (15 Temmuz, 07:00–20:00, yarım saatte bir, 27 an). 0.6 m'lik ızgarada
+yükseklik haritası = bina boyu + ağaç boyu (model maskesindeki ağaca sabit 8 m; <i>hibrit</i> kaynakta boy Meta'dan, Meta o noktada boy vermiyorsa yine 8 m).
+Gölge, her zemin noktasından güneşe doğru <b>ışın kaydırma (ray marching)</b> ile bulunur: k metre ötedeki engel
+k·tan(güneş yüksekliği)'nden yüksekse nokta gölgededir. Her yol parçası için güneşte kalan oran f, yolun iki kaldırımından gölgeli olanı alınarak önceden hesaplanır.
+Rota, yaya ağında Dijkstra ile şu maliyeti en aza indirir:</p>
+<div class="formul">maliyet = uzunluk × (1 + β<sub>etkin</sub> · f), &nbsp;&nbsp; β<sub>etkin</sub> = β · (1 − bulut)</div>
+<p>Yani Δ m'lik gölgeli bir sapma, s m güneşi siliyorsa Δ &lt; β<sub>etkin</sub>·s iken seçilir (β = 3: 1 m güneşten
+kaçmak için en çok 3 m fazla yürünür). Demo aynı Dijkstra'yı tarayıcıda çalıştırır; JS ile Python rotalarının aynı
+çıktığı otomatik testle doğrulandı (14 birim testi).</p>
+
+<h2>4. Sonuçlar</h2>
+<div class="yan">
+<div>
+<h3>4.1 OAM-TCD test kümesi (439 görüntü)</h3>
+<table>
+  <tr><th>Model</th><th>IoU</th><th>F1</th><th>Kesinlik</th><th>Duyarlılık</th></tr>
+  <tr><td>ExG kuralı</td><td>0.453</td><td>0.623</td><td>0.506</td><td>0.811</td></tr>
+  <tr class="biz"><td>U-Net-R34 (bizim)</td><td>0.765</td><td>0.867</td><td>0.860</td><td>0.874</td></tr>
+  <tr class="biz"><td>SegFormer-B2 (bizim)</td><td>0.782</td><td>0.878</td><td>0.878</td><td>0.877</td></tr>
+  <tr><td>restor SegFormer-B2 (hazır)</td><td>0.805</td><td>0.892</td><td>0.896</td><td>0.887</td></tr>
+</table>
+<p>SegFormer, U-Net'i aynı koşulda geçiyor (+0.017). restor'la aradaki fark beklenen: restor tam eğitim kümesiyle (ek CC BY-NC görüntüler dahil) eğitildi,
+biz 2/7'siyle. Doğrulama IoU'su 3500–4000 iterasyonda doyuyor (sağda).
+<b>Ölçek testi</b> (test kümesinin ilk 120 görüntüsü, girdi yeniden örneklenerek): 0.10 → 0.12 → 0.20 m'de U-Net
+0.782 → 0.782 → 0.759, SegFormer 0.796 → 0.799 → 0.780, restor 0.836 → 0.827 → 0.800. Ölçek augmentasyonuyla
+eğitilen modellerimiz 0.12 m'de düşmüyor, restor biraz düşüyor ama mutlak IoU'da önde kalıyor
+(augmentasyonsuz ablasyon yapılmadı).</p>
+</div>
+<div style="flex:0 0 38%">
+<img src="../notlar/gorseller/rapor_dogrulama.png">
+<div class="cap">Şekil 1. Doğrulama IoU'su (246 görüntünün ortadaki 1024 px'i, her 500 iterasyonda).</div>
+</div>
+</div>
+
+<h3>4.2 Osmaniye el etiketi (alan uyarlaması)</h3>
+<table>
+  <tr><th>Kaynak</th><th>IoU rastgele 5 [%95 GA]</th><th>IoU 10 kare</th><th>IoU ızgara, rastgele 5</th>
+      <th>Duyarl. yapraklı</th><th>Duyarl. yapraksız</th></tr>
+  <tr><td>ExG kuralı</td><td>0.086 [0.00–0.22]</td><td>0.140</td><td>0.156</td><td>0.284</td><td>0.022</td></tr>
+  <tr><td>Meta CHM v2</td><td>0.195 [0.08–0.29]</td><td>0.371</td><td>0.270</td><td>0.677</td><td>0.762</td></tr>
+  <tr class="biz"><td>U-Net (bizim)</td><td>0.650 [0.47–0.73]</td><td>0.700</td><td>0.618</td><td>0.803</td><td>0.858</td></tr>
+  <tr class="biz"><td>SegFormer (bizim)</td><td>0.632 [0.41–0.77]</td><td>0.707</td><td>0.604</td><td>0.869</td><td>0.902</td></tr>
+  <tr><td>restor (hazır)</td><td>0.676 [0.46–0.83]</td><td>0.729</td><td>0.638</td><td>0.818</td><td>0.919</td></tr>
+</table>
+<p><b>Ana sonuç rastgele 5 karedir</b>: Meta'nın ağaç gördüğü yerlerden seçilen kareler Meta lehine yanlıdır
+(Meta 0.37 → 0.20). Güven aralığı karelerle bootstrap (2000 tekrar); duyarlılık sütunları 10 kare üzerinden. Kendi modellerimiz ince ölçekte Meta'nın
+3 katından fazla IoU veriyor (0.6 m ızgarada ~2.3 katı); fark özellikle sokak ağaçlarında (Şekil 2, alt satır: Meta 0.10, modeller 0.53). ExG kışın çıplak
+ağaçları neredeyse hiç bulamıyor (yapraksız duyarlılık 0.02); öğrenilmiş modeller dal yapısını tanıyor (0.86–0.92).
+Belirsiz işaretlenen pikseller en kötü / en iyi durumda etiketlenirse model IoU'su (10 kare) 0.51–0.75 aralığına
+yayılır. Kendi iki modelimiz arasındaki fark güven aralıklarının içinde kalıyor; Osmaniye'de birbirinden ayırt edilemiyor.</p>
+<img src="../notlar/gorseller/rapor_karsilastirma.png" style="width:100%">
+<div class="cap">Şekil 2. İki el etiketi karesi: üstte Meta'nın ağaç gördüğü bir yer, altta rastgele bir kare. Tahminler
+yeşil; IoU o karenin değeridir.</div>
+
+<h3>4.3 Rotaya etkisi (150 rastgele başlangıç-bitiş, kuş uçuşu 500–1500 m, β = 3)</h3>
+<table>
+  <tr><th>Ağaç kaynağı</th><th>Gölgeli yol payı 09 / 13 / 17</th><th>13:00 fazladan yol</th><th>13:00 güneşte azalan</th>
+      <th>17:00 fazladan / azalan</th></tr>
+  <tr><td>Ağaçsız (yalnız binalar)</td><td>%39 / %12 / %49</td><td>+42 m</td><td>−69 m</td><td>+112 / −165 m</td></tr>
+  <tr><td>Meta CHM v2</td><td>%50 / %23 / %60</td><td>+64 m</td><td>−98 m</td><td>+74 / −140 m</td></tr>
+  <tr class="biz"><td>U-Net (bizim)</td><td>%52 / %21 / %61</td><td>+46 m</td><td>−85 m</td><td>+81 / −135 m</td></tr>
+  <tr class="biz"><td>SegFormer (bizim)</td><td>%55 / %24 / %65</td><td>+47 m</td><td>−86 m</td><td>+80 / −134 m</td></tr>
+  <tr><td>SegFormer + Meta boyu</td><td>%55 / %24 / %64</td><td>+53 m</td><td>−88 m</td><td>+79 / −131 m</td></tr>
+</table>
+<p>Ortalama en kısa rota 1171 m. Ağaçlar öğle saatinde gölgeli yolu yaklaşık iki katına çıkarıyor (%12 → %21–24).
+Gölgeli rota öğlen ~50 m (%4) fazla yürüyüşle güneşte ~85 m (%9) daha az kalmayı sağlıyor; sabah ve akşam gölgeler
+uzun olduğu için kazanç daha büyük (−135 m). Tablodaki her satır kendi gölge haritasında ölçülür; Meta'nın büyük azalması (−98 m) kısmen kendi haritasındaki
+yanlış ağaçlardan gelir. <b>Ağaç kaynağı rotayı değiştiriyor:</b> ayrı bir 150 çiftlik karşılaştırmada modellerimizin
+rotası Meta'nın rotasıyla 13:00'te yalnız %68–71 örtüşüyor (uzunluk ağırlıklı Jaccard). Modelin haritası doğruysa, Meta'ya
+göre planlanan rota güneşte 22–27 m (%2–3) fazla kalıyor; 17:00'de bu fark 9–10 m. Ortalama fark küçük ama ölçülebilir;
+tek tek rotalarda daha büyük olabiliyor (Şekil 3'te 50 m). Meta'nın boyunu modelin maskesine eklemek (hibrit) bu sahnede
+ek kazanç sağlamıyor (ağaç boyu duyarlılığı ayrıca denenmedi). (Model ∪ Meta birleşimi de
+denendi ama el etiketinde IoU'yu 0.31'e düşürdüğü için, yani Meta'nın yanlış pozitiflerini taşıdığı için bırakıldı.)</p>
+<p><b>Duyarlılık:</b> GBA bina boyları yüksek binaları düşük tahmin eder. Bütün binalar 5 kat (16 m) sayılınca öğle
+gölgesi %23 → %37'ye çıkıyor; bu yüzden mutlak gölge oranları bina boyuna duyarlı, kaynaklar arası karşılaştırma ise
+aynı binalarla yapıldığı için adil.</p>
+
+<img src="../notlar/gorseller/demo_ekran_model.png" style="width:82%;margin:0 auto">
+<div class="cap">Şekil 3. Statik web demosu (Örnek 1, 13:00). Kırmızı kesikli: en kısa rota (1883 m, 1633 m güneşte).
+Yeşil: U-Net ağaç haritasıyla gölgeli rota (2017 m, 1296 m güneşte; +134 m yolla −336 m güneş). Beyaz noktalı: aynı
+noktalar için Meta haritasıyla bulunan rota, sokakların bir kısmında ayrılıyor. Kullanıcı kaynak, saat, bulut ve β'yı
+değiştirebilir; her şey tarayıcıda, internetsiz çalışır.</div>
+
+<h2>5. Sınırlılıklar ve sonuç</h2>
+<ul>
+  <li>Görüntü kışın çekilmiş; gölge 15 Temmuz için hesaplanıyor. Yapraksız ağacın taç alanı yazın daha geniş olur,
+    sonuçlar ağaç gölgesini muhtemelen düşük tahmin eder. Ağaç boyu sabit 8 m kabul edildi.</li>
+  <li>El etiketi küçük (10 kare, rastgele 5'te yalnız 2 yapraksız ağaç), güven aralıkları geniş; tek etiketleyici.</li>
+  <li>OSM binaları deprem sonrası görüntüyle birkaç yerde uyuşmuyor; GBA deprem öncesi veriye dayanıyor.</li>
+  <li>Gölge tablosu bulutu yalnız β'yı ölçekleyerek hesaba katar; dağınık ışık ve yüzey sıcaklığı modellenmedi.</li>
+</ul>
+<p><b>Sonuç:</b> Açık veriyle eğitilen küçük bir segmentasyon modeli, görmediği bir Türk şehrinde küresel hazır
+haritadan çok daha iyi ağaç buluyor (IoU 0.63–0.65'e karşı 0.20) ve bu fark yaya rotasına ölçülebilir şekilde
+yansıyor. Aynı yöntem, açık drone görüntüsü olan her şehre veri hazırlama betikleriyle taşınabilir.</p>
+
+<h2>Kaynaklar</h2>
+<ol class="kaynak">
+  <li>Veitch-Michaelis, J. et al. (2024). OAM-TCD: A globally diverse dataset of high-resolution tree cover maps. arXiv:2407.11743.</li>
+  <li>Ronneberger, O., Fischer, P., Brox, T. (2015). U-Net: Convolutional networks for biomedical image segmentation. MICCAI.</li>
+  <li>He, K. et al. (2016). Deep residual learning for image recognition. CVPR.</li>
+  <li>Xie, E. et al. (2021). SegFormer: Simple and efficient design for semantic segmentation with Transformers. NeurIPS.</li>
+  <li>Tolan, J. et al. (2024). Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar. Remote Sensing of Environment. (CHM v1 yöntemi; kullanılan veri Meta + WRI CHM v2, 2025)</li>
+  <li>GlobalBuildingAtlas LoD1 (TUM, 2025), CC BY-NC 4.0 · OpenStreetMap katkıcıları, ODbL · Osmaniye ortofotosu: OpenAerialMap / HOT, görüntü 640e3574c2655600066c2a4e, CC BY-NC 4.0.</li>
+  <li>NOAA Global Monitoring Laboratory, Solar Calculation Details (güneş konumu formülleri).</li>
+</ol>
+</body>
+</html>

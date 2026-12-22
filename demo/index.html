@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gölgeli Rota Bulucu · Osmaniye</title>
+<style>
+  :root {
+    --zemin: #eef2f6; --panel: #ffffff; --cizgi: #e2e8f0; --metin: #0f172a; --ikincil: #334155; --soluk: #475569; --tuval: #f8fafc; --tuval-cizgi: #cbd5e1;
+    --vurgu: #0f766e; --vurgu-acik: #ccfbf1;
+    --gunes: #f59e0b; --golge: #2563eb; --kisa: #e11d48; --golgeli: #059669; --agac: #22c55e;
+    --golge-kutu: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.08);
+  }
+  body.koyu { --zemin: #0b0d10; --panel: #15181c; --cizgi: #2b3038; --metin: #f8fafc; --ikincil: #d5dbe3; --soluk: #b4bdc8; --tuval: #1b1f24; --tuval-cizgi: #3a414b;
+              --vurgu: #2dd4bf; --vurgu-acik: #123a37; --kisa: #ff4d6d; --golgeli: #10e0a8; }
+  body.koyu .kd, body.koyu .dugme { background: #1c2026; }
+  body.koyu .kart { background: #1b1f24; }
+  body.koyu .yuzer { background: rgba(21,24,28,.94); border-color: #2b3038; }
+  body.koyu #oynat { background: var(--vurgu); color: #0b0d10; }
+  body.koyu kbd { background: #23272e; }
+  body.koyu #zum button { color: var(--metin); }
+  body.koyu #harita { background: #0b0d10; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--zemin); color: var(--metin);
+         display: grid; grid-template-columns: 370px 1fr; overflow: hidden; }
+  /* ---------- sol panel */
+  #panel { background: var(--panel); border-right: 1px solid var(--cizgi); overflow-y: auto; padding: 14px 18px 12px;
+           display: flex; flex-direction: column; gap: 9px; }
+  header { display: flex; gap: 12px; align-items: center; }
+  header svg { flex: 0 0 auto; }
+  h1 { font-size: 21px; line-height: 1.15; margin: 0; letter-spacing: -.2px; }
+  .alt { color: var(--soluk); font-size: 13px; margin-top: 2px; }
+  .bolum { display: flex; flex-direction: column; gap: 8px; }
+  .baslik { display: flex; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .6px;
+            text-transform: uppercase; color: var(--soluk); }
+  .baslik .no { color: var(--vurgu); }
+  /* kaynak düğmeleri */
+  #kaynaklar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .kd { text-align: left; border: 1.5px solid var(--cizgi); background: #fff; border-radius: 10px; padding: 6px 9px;
+        cursor: pointer; font: inherit; color: var(--metin); transition: border-color .15s, background .15s; position: relative; }
+  .kd:hover { border-color: #94a3b8; }
+  .kd.aktif { border-color: var(--vurgu); background: var(--vurgu-acik); }
+  .kd b { display: block; font-size: 14px; line-height: 1.2; padding-right: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kd .satir2 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kd small { color: var(--soluk); font-size: 13px; }
+  .kd .sk { font-size: 13px; font-weight: 700; color: var(--metin); font-variant-numeric: tabular-nums; }
+  .kd .sk { display: block; } .kd .sk:empty { display: none; }
+  .kd .sk::before { content: "☀ güneşte "; color: var(--gunes); font-weight: 600; }
+  .kd .tus { position: absolute; right: 7px; top: 5px; font-size: 12px; color: var(--soluk); font-weight: 700; }
+  .etiket-bizim { color: var(--vurgu) !important; font-weight: 700; }
+  .secenek { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ikincil); cursor: pointer; user-select: none; }
+  /* saat */
+  .saat-satir { display: flex; align-items: center; gap: 12px; }
+  #saatD { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -1px; line-height: 1; }
+  #gunesBilgi { font-size: 13px; color: var(--ikincil); line-height: 1.3; }
+  #oynat { margin-left: auto; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--metin); color: #fff;
+           font-size: 15px; cursor: pointer; flex: 0 0 auto; }
+  #oynat:hover { background: #1e293b; }
+  #gunGrafik { width: 100%; height: 46px; display: block; cursor: ew-resize; touch-action: none; }
+  /* kaydırıcılar */
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--cizgi);
+                      outline: none; margin: 7px 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--vurgu);
+                      border: 3px solid #fff; box-shadow: 0 0 0 1px var(--vurgu), 0 1px 3px rgba(0,0,0,.3); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--vurgu); border: 3px solid #fff; cursor: pointer; }
+  .kosul { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; font-size: 14px; }
+  .kosul .d { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+  .kosul input { grid-column: 1 / -1; }
+  .kosul .acik { grid-column: 1 / -1; font-size: 12.5px; color: var(--soluk); line-height: 1.3; margin-top: -2px; }
+  /* rota kartı */
+  .kart { background: #f8fafc; border: 1px solid var(--cizgi); border-radius: 12px; padding: 12px 14px; }
+  #durum { font-size: 14px; color: var(--ikincil); }
+  #kpi { display: none; }
+  .kpi-ana { font-size: 23px; font-weight: 800; color: var(--golgeli); line-height: 1.1; letter-spacing: -.5px; }
+  .kpi-alt { font-size: 14px; color: var(--ikincil); margin-top: 2px; }
+  .cubuk-blok { margin-top: 8px; }
+  .cubuk-ust { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .cubuk-ust b { display: inline-flex; align-items: center; gap: 6px; }
+  .cubuk-ust .cizgi { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
+  .cubuk { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--cizgi); }
+  .cubuk span { display: block; height: 100%; }
+  .cubuk-not { display: flex; justify-content: space-between; font-size: 12px; color: var(--soluk); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .ornekler { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ornekler { right: 72px; bottom: 16px; padding: 6px; }
+  .dugme { border: 1px solid var(--cizgi); background: #fff; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px;
+           cursor: pointer; color: var(--metin); }
+  .dugme:hover { border-color: #94a3b8; background: #f8fafc; }
+  details { font-size: 13px; color: var(--ikincil); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--metin); }
+  details p { margin: 6px 0; }
+  kbd { background: #f1f5f9; border: 1px solid var(--cizgi); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 11px;
+        font-family: inherit; color: var(--ikincil); }
+  /* ---------- harita */
+  #harita { position: relative; overflow: hidden; cursor: grab; background: #cbd5e1; }
+  #harita.surukle { cursor: grabbing; }
+  canvas#c { display: block; }
+  .yuzer { position: absolute; background: rgba(255,255,255,.94); border-radius: 12px; box-shadow: var(--golge-kutu);
+           border: 1px solid rgba(226,232,240,.9); }
+  #ipucu { left: 16px; top: 16px; padding: 9px 14px; font-size: 15px; font-weight: 600; pointer-events: none; }
+  #ipucu:empty { display: none; }
+  #rozet { left: 50%; top: 16px; transform: translateX(-50%); padding: 9px 18px; font-size: 18px; font-weight: 700; pointer-events: none;
+           display: none; white-space: nowrap; }
+  #rozet .y { color: var(--golgeli); } #rozet .k { color: var(--ikincil); font-weight: 600; }
+  #yolBilgi { padding: 6px 10px; font-size: 13px; pointer-events: none; display: none; white-space: nowrap; }
+  #pusulaKutu { right: 16px; top: 16px; padding: 10px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+  #pusulaSaat { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  #lejant { left: 16px; bottom: 16px; padding: 10px 14px; font-size: 13px; display: grid; grid-template-columns: auto auto; gap: 5px 10px;
+            align-items: center; pointer-events: none; }
+  #lejant .renk { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--golge), #94a3b8, var(--gunes)); }
+  #lejant .cz { width: 26px; height: 5px; border-radius: 3px; }
+  #zum { right: 16px; bottom: 16px; display: flex; flex-direction: column; overflow: hidden; }
+  #zum button { width: 40px; height: 38px; border: none; background: transparent; font: 700 18px "Segoe UI", sans-serif; color: var(--metin); cursor: pointer; }
+  #zum button + button { border-top: 1px solid var(--cizgi); }
+  #zum button:hover { background: #f1f5f9; }
+</style>
+</head>
+<body>
+<aside id="panel">
+  <header>
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="16" cy="16" r="7" fill="#f59e0b"/>
+      <g stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round">
+        <path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g>
+      <path d="M22 40c-3 0-5-2.3-5-5.2 0-2 1.1-3.6 2.6-4.4-.1-.4-.1-.7-.1-1.1 0-3 2.4-5.4 5.4-5.4 1.7 0 3.2.8 4.2 2a5.6 5.6 0 0 1 8.4 4.9
+               c1.6.8 2.6 2.4 2.6 4.2 0 2.7-2.2 5-5 5z" fill="#059669"/>
+      <path d="M28 40v-6" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div><h1>Gölgeli Rota Bulucu</h1><div class="alt" id="altbaslik"></div></div>
+  </header>
+
+  <section class="bolum">
+    <div class="baslik"><span class="no">1</span> Gölgeyi kim belirliyor?
+      <label class="secenek" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="agacGoster" checked> ağaçları göster</label></div>
+    <div id="kaynaklar"></div>
+    <div id="skNot" style="display:none;font-size:12px;color:var(--soluk);margin-top:6px">☀: her kaynağın kendi gölgeli rotası, <b>seçili</b> kaynağın gölge haritasında ölçülür.</div>
+  </section>
+
+  <section class="bolum">
+    <div class="baslik"><span class="no">2</span> Saat · <span id="gunBaslik" style="text-transform:none;letter-spacing:0"></span>
+      <label class="secenek" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500" title="her yarım saatin gölge haritası (G)"><input type="checkbox" id="golgeGoster"> gölgeler</label></div>
+    <div class="saat-satir">
+      <div id="saatD">13:00</div>
+      <div id="gunesBilgi"></div>
+      <button id="oynat" title="saatleri oynat (boşluk)">▶</button>
+    </div>
+    <canvas id="gunGrafik" width="660" height="92" title="güneş yüksekliği; tıkla ya da sürükle: saati seç (← →)"></canvas>
+  </section>
+
+  <section class="bolum">
+    <div class="baslik"><span class="no">3</span> Koşullar</div>
+    <div class="kosul"><span>Bulut <span style="color:var(--soluk);font-size:13px">(doğrudan güneşi azaltır)</span></span><span class="d" id="bulutD"></span>
+      <input type="range" id="bulut" min="0" max="100" value="0" step="10"></div>
+    <div class="kosul"><span>Güneşten kaçınma β</span><span class="d" id="betaD"></span>
+      <input type="range" id="beta" min="0" max="8" value="3" step="0.5">
+      <div class="acik" id="betaAcik"></div></div>
+  </section>
+
+  <section class="kart">
+    <div id="durum"></div>
+    <div id="kpi">
+      <div class="kpi-ana" id="kpiAna"></div>
+      <div class="kpi-alt" id="kpiAlt"></div>
+      <div class="cubuk-blok">
+        <div class="cubuk-ust"><b><span class="cizgi" style="background:var(--kisa)"></span>En kısa rota</b><span id="l1"></span></div>
+        <div class="cubuk"><span id="c1g" style="background:var(--gunes)"></span><span id="c1s" style="background:var(--golge)"></span></div>
+      </div>
+      <div class="cubuk-blok">
+        <div class="cubuk-ust"><b><span class="cizgi" style="background:var(--golgeli)"></span>Gölgeli rota</b><span id="l2"></span></div>
+        <div class="cubuk"><span id="c2g" style="background:var(--gunes)"></span><span id="c2s" style="background:var(--golge)"></span></div>
+      </div>
+    </div>
+  </section>
+
+
+  <details>
+    <summary>Yöntem, kısayollar ve künye</summary>
+    <p><b>Maliyet</b> = uzunluk × (1 + β<sub>etkin</sub> × güneşte kalan oran), β<sub>etkin</sub> = β × (1 − bulut).
+      β = 3 iken güneşteki 1 m, gölgedeki 4 m kadar "yorar". Gölgeli rota bu maliyetle, en kısa rota yalnız uzunlukla
+      Dijkstra ile bulunur (tarayıcıda). Bir yol parçasının güneş oranı, kaldırımın iki yanından gölgeli olanıdır.</p>
+    <p><b>Kısayollar:</b> <kbd>1</kbd>–<kbd>9</kbd> ağaç kaynağı · <kbd>←</kbd><kbd>→</kbd> saat · <kbd>boşluk</kbd> oynat ·
+      <kbd>R</kbd> rotayı sıfırla · <kbd>F</kbd> sığdır · <kbd>+</kbd><kbd>−</kbd> yakınlaştır · <kbd>A</kbd> ağaç katmanı · <kbd>G</kbd> gölge katmanı ·
+      <kbd>T</kbd> açık/koyu tema.</p>
+    <p><b>Kesikli beyaz çizgi:</b> ağaç kaynağını değiştirmeden önceki kaynağın gölgeli rotası; modelin tahmini rotayı nereden saptırdı, aynı karede görünür.</p>
+    <p id="kunye"></p>
+  </details>
+</aside>
+
+<main id="harita">
+  <canvas id="c"></canvas>
+  <div id="ipucu" class="yuzer"></div>
+  <div id="rozet" class="yuzer"></div>
+  <div id="yolBilgi" class="yuzer"></div>
+  <div id="pusulaKutu" class="yuzer"><canvas id="pusula" width="176" height="176" style="width:88px;height:88px"></canvas><div id="pusulaSaat"></div></div>
+  <div id="lejant" class="yuzer">
+    <span>gölge</span><span style="display:flex;align-items:center;gap:6px"><span class="renk"></span>güneş</span>
+    <span class="cz" style="background:var(--kisa)"></span><span>en kısa rota</span>
+    <span class="cz" style="background:var(--golgeli)"></span><span>gölgeli rota</span>
+    <span class="cz agacLejant" style="background:var(--agac);opacity:.8"></span><span class="agacLejant">ağaç (seçili kaynağın tahmini)</span>
+    <span class="cz golgeLejant" style="background:#2563eb;opacity:.55;height:10px"></span><span class="golgeLejant">gölge (bina + ağaç, zemin)</span>
+    <span class="cz hayaletLejant" style="background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px);outline:1px solid #94a3b8"></span><span class="hayaletLejant" id="hayaletAd">önceki kaynağın rotası</span>
+  </div>
+  <div id="ornekler" class="yuzer ornekler"><span class="baslik" style="align-self:center;margin:0 2px 0 4px">Örnek rota</span></div>
+  <div id="zum" class="yuzer"><button id="zArti" title="yakınlaştır (+)">+</button><button id="zEksi" title="uzaklaştır (−)">−</button><button id="zSigdir" title="sığdır (F)" style="font-size:14px">⤢</button></div>
+</main>
+
+<script src="veri/osmaniye.js"></script>
+<script>
+"use strict";
+const V = window.VERI;
+// ---------- veriyi çöz (base64 → tipli diziler)
+function cozB64(s, Tip) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Tip(u.buffer); }
+const XY = cozB64(V.dugum_xy, Float32Array), ANA = cozB64(V.ana, Uint8Array);
+const U = cozB64(V.u, Uint32Array), Vv = cozB64(V.v, Uint32Array), L = cozB64(V.uzunluk, Float32Array);
+const N = V.n_dugum, E = V.n_kenar, T = V.zaman.length;
+const TABLO = V.kaynaklar.map(k => cozB64(k.tablo, Uint8Array));  // [T*E], 0..255 = güneşte kalan oran
+// komşuluk listesi (CSR)
+const derece = new Uint32Array(N + 1);
+for (let e = 0; e < E; e++) { derece[U[e] + 1]++; derece[Vv[e] + 1]++; }
+for (let i = 0; i < N; i++) derece[i + 1] += derece[i];
+const KOMSU = new Uint32Array(2 * E), KENAR = new Uint32Array(2 * E), dol = derece.slice(0, N);
+for (let e = 0; e < E; e++) { KOMSU[dol[U[e]]] = Vv[e]; KENAR[dol[U[e]]++] = e; KOMSU[dol[Vv[e]]] = U[e]; KENAR[dol[Vv[e]]++] = e; }
+
+// ---------- durum
+const S = { kaynak: 0, t: 0, bulut: 0, beta: 3, a: -1, b: -1, r1: null, r2: null, agac: true, golge: false, ust: -1, ref: -1, rRef: null, dokundu: false,
+            ol: 1, ox: 0, oy: 0 };  // görünüm: ekran = (dünya - o) * ol
+const $ = id => document.getElementById(id);
+const zemin = new Image(); zemin.src = V.zemin; zemin.onload = () => { sigdir(); ciz(); };
+// gölge katmanı: kaynak × zaman PNG; yalnız katman açıkken ve seçili kaynak için yüklenir (kaynak başına ~3 MB)
+const golgeImg = {};
+function golgeYukle(i) { const k = V.kaynaklar[i]; if (!k.golge_png) return;
+  for (let t = 0; t < V.zaman.length; t++) { const a = i + "_" + t; if (golgeImg[a]) continue;
+    const im = new Image(); im.onload = () => { if (S.golge && S.kaynak === i && S.t === t) ciz(); };
+    im.src = k.golge_png.replace("{i}", t); golgeImg[a] = im; } }
+const agacImg = V.kaynaklar.map(k => { if (!k.agac_png) return null; const im = new Image(); im.src = k.agac_png; im.onload = ciz; return im; });
+
+// ---------- Dijkstra (ikili yığın)
+function dijkstra(kaynak, hedef, agirlik) {
+  const dist = new Float64Array(N).fill(Infinity), once = new Int32Array(N).fill(-1), oncek = new Int32Array(N).fill(-1);
+  const yig = [[0, kaynak]]; dist[kaynak] = 0;
+  const it = (a) => { yig.push(a); let i = yig.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (yig[p][0] <= yig[i][0]) break; [yig[p], yig[i]] = [yig[i], yig[p]]; i = p; } };
+  const al = () => { const ust = yig[0], son = yig.pop(); if (yig.length) { yig[0] = son; let i = 0;
+      for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < yig.length && yig[l][0] < yig[m][0]) m = l; if (r < yig.length && yig[r][0] < yig[m][0]) m = r; if (m === i) break; [yig[m], yig[i]] = [yig[i], yig[m]]; i = m; } } return ust; };
+  while (yig.length) {
+    const [d, x] = al(); if (d > dist[x]) continue; if (x === hedef) break;
+    for (let k = derece[x]; k < derece[x + 1]; k++) {
+      const y = KOMSU[k], e = KENAR[k], nd = d + agirlik(e);
+      if (nd < dist[y]) { dist[y] = nd; once[y] = x; oncek[y] = e; it([nd, y]); }
+    }
+  }
+  if (!isFinite(dist[hedef])) return null;
+  const kenarlar = []; for (let x = hedef; x !== kaynak; x = once[x]) kenarlar.push(oncek[x]);
+  return kenarlar.reverse();
+}
+function gunesOrani(e, k = S.kaynak) { return TABLO[k][S.t * E + e] / 255; }
+function betaEtkin() { return S.beta * (1 - S.bulut / 100); }
+function olc(yol) { let l = 0, g = 0; for (const e of yol) { l += L[e]; g += L[e] * gunesOrani(e); } return [l, g]; }
+function hesapla() {
+  if (S.a < 0 || S.b < 0) { S.r1 = S.r2 = S.rRef = null; return; }  // rRef de: yoksa V.kaynaklar[-1] okunur
+  const be = betaEtkin();
+  S.r1 = dijkstra(S.a, S.b, e => L[e]);
+  S.r2 = dijkstra(S.a, S.b, e => L[e] * (1 + be * gunesOrani(e)));
+  S.rRef = S.ref >= 0 && S.ref !== S.kaynak ? dijkstra(S.a, S.b, e => L[e] * (1 + be * gunesOrani(e, S.ref))) : null;
+}
+
+// ---------- çizim
+const cv = $("c"), cx = cv.getContext("2d"), kap = $("harita");
+function boyutla() { const r = kap.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = r.width * d; cv.height = r.height * d; cv.style.width = r.width + "px"; cv.style.height = r.height + "px"; cx.setTransform(d, 0, 0, d, 0, 0); }
+function sigdir() { const r = kap.getBoundingClientRect(); const [W, H] = V.zemin_boyut;
+  S.ol = Math.min(r.width / W, r.height / H) * 0.98; S.ox = (W - r.width / S.ol) / 2; S.oy = (H - r.height / S.ol) / 2; }
+const ekran = (x, y) => [(x - S.ox) * S.ol, (y - S.oy) * S.ol];
+const RENK_A = [37, 99, 235], RENK_M = [148, 163, 184], RENK_B = [245, 158, 11];
+function renk(f) {  // 0 gölge (mavi) → 1 güneş (turuncu)
+  const [p, q, t] = f < 0.5 ? [RENK_A, RENK_M, f * 2] : [RENK_M, RENK_B, (f - 0.5) * 2];
+  return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * t)).join(",")})`;
+}
+function yolYolu(yol) { cx.beginPath();
+  for (const e of yol) { const [x1, y1] = ekran(XY[2 * U[e]], XY[2 * U[e] + 1]), [x2, y2] = ekran(XY[2 * Vv[e]], XY[2 * Vv[e] + 1]); cx.moveTo(x1, y1); cx.lineTo(x2, y2); } }
+function rotaCiz(yol, stil, kalin, kesik = [], hale = true) {
+  if (!yol) return; cx.save(); cx.lineCap = cx.lineJoin = "round"; cx.setLineDash(kesik);
+  if (hale) { yolYolu(yol); cx.strokeStyle = "rgba(15,23,42,.55)"; cx.lineWidth = kalin + 5; cx.stroke(); }  // koyu hale
+  yolYolu(yol); cx.strokeStyle = stil; cx.lineWidth = kalin; cx.stroke(); cx.restore();
+}
+function pin(i, dolgu, yazi) { if (i < 0) return; const [x, y] = ekran(XY[2 * i], XY[2 * i + 1]);
+  const yol = () => { cx.beginPath(); cx.arc(x, y - 22, 14, Math.PI * 0.8, Math.PI * 2.2); cx.lineTo(x, y); cx.closePath(); };
+  cx.save(); cx.shadowColor = "rgba(15,23,42,.45)"; cx.shadowBlur = 8; cx.shadowOffsetY = 2; cx.fillStyle = dolgu; yol(); cx.fill(); cx.restore();
+  cx.strokeStyle = "#fff"; cx.lineWidth = 2.5; yol(); cx.stroke();
+  cx.fillStyle = "#fff"; cx.font = "800 14px 'Segoe UI', sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(yazi, x, y - 22.5); }
+function ciz() {
+  const r = kap.getBoundingClientRect(); cx.clearRect(0, 0, r.width, r.height);
+  const [W, H] = V.zemin_boyut, zx = -S.ox * S.ol, zy = -S.oy * S.ol;
+  if (zemin.complete) {
+    cx.drawImage(zemin, zx, zy, W * S.ol, H * S.ol);
+    cx.fillStyle = "rgba(15,23,42,.38)"; cx.fillRect(zx, zy, W * S.ol, H * S.ol);  // zemini bastır: yollar/rotalar öne çıksın
+  }
+  const k = V.kaynaklar[S.kaynak], ai = agacImg[S.kaynak];
+  if (S.golge && k.golge_png) { const gi = golgeImg[S.kaynak + "_" + S.t];
+    if (gi && gi.complete && gi.naturalWidth) { const [gx, gy, gw, gh] = k.golge_kutu; cx.globalAlpha = 0.5;
+      cx.drawImage(gi, (gx - S.ox) * S.ol, (gy - S.oy) * S.ol, gw * S.ol, gh * S.ol); cx.globalAlpha = 1; } }
+  if (S.agac && ai && ai.complete) { const [gx, gy, gw, gh] = k.agac_kutu; cx.globalAlpha = 0.75;
+    cx.drawImage(ai, (gx - S.ox) * S.ol, (gy - S.oy) * S.ol, gw * S.ol, gh * S.ol); cx.globalAlpha = 1; }
+  const rotaVar = S.r1 && S.r2;
+  const kalin = Math.max(1.6, Math.min(6, 2.6 * S.ol));
+  cx.lineCap = "round"; cx.globalAlpha = rotaVar ? 0.45 : 0.95;
+  for (let e = 0; e < E; e++) {
+    const [x1, y1] = ekran(XY[2 * U[e]], XY[2 * U[e] + 1]), [x2, y2] = ekran(XY[2 * Vv[e]], XY[2 * Vv[e] + 1]);
+    cx.strokeStyle = renk(gunesOrani(e)); cx.lineWidth = kalin; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+  }
+  cx.globalAlpha = 1;
+  if (S.ust >= 0 && !surukle) {  // üzerine gelinen yol parçası
+    const e = S.ust, [x1, y1] = ekran(XY[2 * U[e]], XY[2 * U[e] + 1]), [x2, y2] = ekran(XY[2 * Vv[e]], XY[2 * Vv[e] + 1]);
+    cx.strokeStyle = "#fff"; cx.lineWidth = kalin + 5; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+    cx.strokeStyle = renk(gunesOrani(e)); cx.lineWidth = kalin + 1.5; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+  }
+  // gölgeli rota altta düz ve kalın, en kısa rota üstte kesikli: ortak caddelerde ikisi de görünür
+  const rk = Math.max(4, Math.min(9, 4.5 * S.ol + 2)), st = getComputedStyle(document.body);
+  rotaCiz(S.r2, st.getPropertyValue("--golgeli").trim(), rk + 2);
+  rotaCiz(S.r1, st.getPropertyValue("--kisa").trim(), rk - 0.5, [rk * 1.6, rk * 1.4]);
+  if (S.rRef) {  // önceki kaynağın gölgeli rotası: yalnız yeni rotadan ayrıldığı parçalar (ortak kısımlar zaten görünüyor)
+    const ortak = new Set(S.r2 || []), ayri = S.rRef.filter(e => !ortak.has(e));
+    const w = Math.max(3, rk - 1.5);  // yuvarlak uç her tireyi w kadar uzatır: boşluk > w olmalı, yoksa çizgi düz görünür
+    rotaCiz(ayri, "#ffffff", w, [w * 0.5, w * 2.2]); }
+  pin(S.a, "#0f172a", "A"); pin(S.b, "#0f766e", "B");
+  pusula();
+}
+function pusula() {
+  const p = $("pusula"), c = p.getContext("2d"), [el, az] = V.gunes[S.t], R = 76, st = getComputedStyle(document.body);
+  c.clearRect(0, 0, 176, 176); c.save(); c.translate(88, 88);
+  c.fillStyle = st.getPropertyValue("--tuval"); c.beginPath(); c.arc(0, 0, R + 8, 0, 7); c.fill();
+  c.strokeStyle = st.getPropertyValue("--tuval-cizgi"); c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke();
+  c.beginPath(); c.arc(0, 0, R / 2, 0, 7); c.stroke();
+  c.fillStyle = st.getPropertyValue("--ikincil"); c.font = "800 22px 'Segoe UI', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("K", 0, -R + 18);
+  if (el > 0) { const rr = R * (1 - el / 90), a = az * Math.PI / 180, x = rr * Math.sin(a), y = -rr * Math.cos(a);
+    c.strokeStyle = "rgba(37,99,235,.85)"; c.lineWidth = 6; c.lineCap = "round";  // gölge yönü (güneşin tersi)
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(-Math.sin(a) * R * 0.75, Math.cos(a) * R * 0.75); c.stroke();
+    c.fillStyle = "#f59e0b"; c.shadowColor = "rgba(245,158,11,.6)"; c.shadowBlur = 14; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); }
+  else { c.fillStyle = "#94a3b8"; c.font = "600 18px 'Segoe UI', sans-serif"; c.fillText("gece", 0, 6); }
+  c.restore();
+  $("pusulaSaat").textContent = V.zaman[S.t];
+}
+function gunGrafik() {  // gün boyu güneş yüksekliği; seçili saat işaretli
+  const g = $("gunGrafik"), c = g.getContext("2d"), W = g.width, H = g.height, ust = 10, alt = H - 24, st = getComputedStyle(document.body);
+  const enb = Math.max(...V.gunes.map(x => x[0]), 1), xk = i => 14 + (W - 28) * i / (T - 1), yk = el => alt - (alt - ust) * Math.max(el, 0) / enb;
+  c.clearRect(0, 0, W, H);
+  c.beginPath(); c.moveTo(xk(0), alt); V.gunes.forEach((s, i) => c.lineTo(xk(i), yk(s[0]))); c.lineTo(xk(T - 1), alt); c.closePath();
+  const gr = c.createLinearGradient(0, ust, 0, alt); gr.addColorStop(0, "rgba(245,158,11,.45)"); gr.addColorStop(1, "rgba(245,158,11,.06)");
+  c.fillStyle = gr; c.fill();
+  c.beginPath(); V.gunes.forEach((s, i) => i ? c.lineTo(xk(i), yk(s[0])) : c.moveTo(xk(i), yk(s[0]))); c.strokeStyle = "#f59e0b"; c.lineWidth = 3; c.stroke();
+  c.strokeStyle = st.getPropertyValue("--tuval-cizgi"); c.lineWidth = 2; c.beginPath(); c.moveTo(xk(0), alt); c.lineTo(xk(T - 1), alt); c.stroke();
+  c.fillStyle = st.getPropertyValue("--soluk"); c.font = "600 20px 'Segoe UI', sans-serif"; c.textBaseline = "top";
+  V.zaman.forEach((z, i) => { if (z.endsWith(":00") && +z.slice(0, 2) % 3 === 1) { c.textAlign = "center"; c.fillText(z.slice(0, 2), xk(i), alt + 4); } });
+  const x = xk(S.t), y = yk(V.gunes[S.t][0]);
+  const mt = st.getPropertyValue("--metin"); c.strokeStyle = mt; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(x, ust - 6); c.lineTo(x, alt); c.stroke(); c.setLineDash([]);
+  c.fillStyle = st.getPropertyValue("--panel"); c.strokeStyle = mt; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); c.stroke();
+}
+
+// ---------- arayüz
+const m = v => Math.round(v).toLocaleString("tr-TR") + " m";
+function cubuk(id, l, g, olcek) {
+  $(`c${id}g`).style.width = (100 * g / olcek) + "%"; $(`c${id}s`).style.width = (100 * (l - g) / olcek) + "%";
+  $(`l${id}`).innerHTML = `${m(l)} <span style="color:var(--soluk);font-weight:400">· ☀ ${m(g)}</span>`;
+}
+const YONLER = ["kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı"];
+const yon = az => YONLER[Math.round(az / 45) % 8];
+function arayuz() {
+  const [el, az] = V.gunes[S.t];
+  $("saatD").textContent = V.zaman[S.t];
+  $("gunesBilgi").innerHTML = el > 0 ? `güneş <b>${el.toFixed(0)}°</b> yüksekte<br>${yon(az)} yönünde` : "güneş batmış<br>her yer gölgede";
+  $("bulutD").textContent = "%" + S.bulut; $("betaD").textContent = S.beta.toFixed(1);
+  hesapla();
+  const be = betaEtkin();
+  // maliyet = l·(1 + β_etkin·güneş oranı): gölgeli Δ m'lik sapma, s m güneşi siliyorsa Δ < β_etkin·s iken seçilir
+  $("betaAcik").textContent = be <= 0 ? (S.beta > 0 ? "Gökyüzü tam kapalı: güneş fark etmez, en kısa yol seçilir."
+      : "Güneş önemsiz: hep en kısa yol seçilir.")
+    : `1 m güneşten kaçmak için en fazla ${be.toFixed(1).replace(/\.0$/, "")} m fazladan yürür` +
+      (S.bulut > 0 ? ` (bulut β'yı %${S.bulut} azaltıyor).` : ".");
+  document.querySelectorAll(".kd").forEach((b, i) => { b.classList.toggle("aktif", i === S.kaynak);
+    const sk = b.querySelector(".sk");
+    if (S.a >= 0 && S.b >= 0) { const r = dijkstra(S.a, S.b, e => L[e] * (1 + be * gunesOrani(e, i)));
+      let g = 0; if (r) for (const e of r) g += L[e] * gunesOrani(e, S.kaynak);  // aynı (seçili) gölge haritasında ölç
+      sk.textContent = r ? m(g) : ""; } else sk.textContent = ""; });
+  $("skNot").style.display = S.a >= 0 && S.b >= 0 ? "" : "none";
+  const agacVar = !!V.kaynaklar[S.kaynak].agac_png; $("agacGoster").disabled = !agacVar;
+  const golgeVar = !!V.kaynaklar[S.kaynak].golge_png; $("golgeGoster").disabled = !golgeVar;
+  if (S.golge && golgeVar) golgeYukle(S.kaynak);
+  document.querySelectorAll(".golgeLejant").forEach(x => x.style.display = S.golge && golgeVar ? "" : "none");
+  const r2k = new Set(S.r2 || []), hayaletVar = !!S.rRef && S.rRef.some(e => !r2k.has(e));  // ayrı parça yoksa haritada çizgi de yok
+  document.querySelectorAll(".hayaletLejant").forEach(x => x.style.display = hayaletVar ? "" : "none");
+  document.querySelectorAll(".agacLejant").forEach(x => x.style.display = S.agac && agacVar ? "" : "none");
+  if (S.rRef) $("hayaletAd").textContent = `önceki: ${V.kaynaklar[S.ref].etiket.replace(/\s*\(.*\)$/, "")}`;
+  $("ipucu").textContent = S.a < 0 ? "① Başlangıç noktasına tıkla" : S.b < 0 ? "② Varış noktasına tıkla" : "";
+  if (S.r1 && S.r2) {
+    const [l1, g1] = olc(S.r1), [l2, g2] = olc(S.r2), olcek = Math.max(l1, l2), fazla = l2 - l1, az_ = g1 - g2;
+    $("durum").style.display = "none"; $("kpi").style.display = "block";
+    cubuk(1, l1, g1, olcek); cubuk(2, l2, g2, olcek);
+    if (az_ < 1) { $("kpiAna").textContent = "Rotalar aynı"; $("kpiAna").style.color = "var(--ikincil)";
+      $("kpiAlt").innerHTML = el > 0 ? `Bu saatte daha gölgeli bir yol yok ya da değmiyor (β<sub>etkin</sub> = ${betaEtkin().toFixed(1)}).` : "Güneş batmış."; }
+    else { $("kpiAna").style.color = ""; $("kpiAna").textContent = `Güneşte ${m(az_)} daha az`;
+      $("kpiAlt").innerHTML = `(%${(100 * az_ / Math.max(g1, 1)).toFixed(0)}) · karşılığında <b>+${m(fazla)}</b> yol (%${(100 * fazla / l1).toFixed(0)})`; }
+    $("rozet").style.display = "block";
+    $("rozet").innerHTML = az_ < 1 ? `<span class="k">${V.zaman[S.t]} · rotalar aynı</span>`
+      : `<span class="y">☀ −${m(az_)} (%${(100 * az_ / Math.max(g1, 1)).toFixed(0)})</span> <span class="k">· +${m(fazla)} yol · ${V.zaman[S.t]}</span>`;
+  } else { $("kpi").style.display = "none"; $("durum").style.display = ""; $("rozet").style.display = "none";
+    $("durum").innerHTML = "Haritada iki noktaya tıkla ya da bir <b>örnek rota</b> seç. Kırmızı en kısa, yeşil en gölgeli rotadır."; }
+  gunGrafik(); ciz();
+}
+function enYakin(sx, sy) {
+  const x = sx / S.ol + S.ox, y = sy / S.ol + S.oy; let en = -1, ed = Infinity;
+  for (let i = 0; i < N; i++) { if (!ANA[i]) continue; const d = (XY[2 * i] - x) ** 2 + (XY[2 * i + 1] - y) ** 2; if (d < ed) { ed = d; en = i; } }
+  return Math.sqrt(ed) * S.ol < 40 ? en : -1;  // 40 ekran pikselinden uzaksa yok say
+}
+function enYakinKenar(sx, sy) {  // fare altındaki yol parçası (8 ekran pikseli içinde)
+  const px = sx / S.ol + S.ox, py = sy / S.ol + S.oy; let en = -1, ed = Infinity;
+  for (let e = 0; e < E; e++) {
+    const ax = XY[2 * U[e]], ay = XY[2 * U[e] + 1], bx = XY[2 * Vv[e]], by = XY[2 * Vv[e] + 1], dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+    const d = (ax + t * dx - px) ** 2 + (ay + t * dy - py) ** 2; if (d < ed) { ed = d; en = e; }
+  }
+  return Math.sqrt(ed) * S.ol < 8 ? en : -1;
+}
+let surukle = null;
+kap.addEventListener("mousedown", e => { if (e.button !== 0 || e.target.closest("#zum")) return; surukle = { x: e.clientX, y: e.clientY, ox: S.ox, oy: S.oy, oynadi: false }; });
+window.addEventListener("mousemove", e => {
+  const r = kap.getBoundingClientRect();
+  if (surukle) { const dx = e.clientX - surukle.x, dy = e.clientY - surukle.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { surukle.oynadi = true; kap.classList.add("surukle"); $("yolBilgi").style.display = "none"; }
+    if (surukle.oynadi) { S.dokundu = true; S.ox = surukle.ox - dx / S.ol; S.oy = surukle.oy - dy / S.ol; ciz(); } return; }
+  const icinde = e.clientX >= r.left && e.clientY >= r.top && e.clientX <= r.right && e.clientY <= r.bottom;
+  const k = icinde ? enYakinKenar(e.clientX - r.left, e.clientY - r.top) : -1;
+  if (k !== S.ust) { S.ust = k; ciz(); }
+  const bi = $("yolBilgi");
+  if (k >= 0) { const f = gunesOrani(k);
+    bi.innerHTML = `<b>${Math.round(L[k])} m</b> yol parçası · ${V.zaman[S.t]}'de <b style="color:${renk(f)}">%${Math.round(100 * f)} güneşte</b>`;
+    bi.style.display = "block"; bi.style.left = (e.clientX - r.left + 16) + "px"; bi.style.top = (e.clientY - r.top + 16) + "px"; }
+  else bi.style.display = "none";
+});
+window.addEventListener("mouseup", e => {
+  if (!surukle) return; const oynadi = surukle.oynadi; surukle = null; kap.classList.remove("surukle");
+  if (oynadi) return;
+  const r = kap.getBoundingClientRect(); if (e.clientX < r.left) return;
+  const i = enYakin(e.clientX - r.left, e.clientY - r.top); if (i < 0) return;
+  if (S.a < 0 || S.b >= 0) { S.a = i; S.b = -1; } else if (i !== S.a) S.b = i;
+  S.ref = -1; arayuz();
+});
+function zumla(k, mx, my) { const r = kap.getBoundingClientRect(); if (mx === undefined) { mx = r.width / 2; my = r.height / 2; }
+  const wx = mx / S.ol + S.ox, wy = my / S.ol + S.oy;
+  S.dokundu = true; S.ol = Math.min(8, Math.max(0.12, S.ol * k)); S.ox = wx - mx / S.ol; S.oy = wy - my / S.ol; ciz(); }
+kap.addEventListener("wheel", e => { e.preventDefault(); const r = kap.getBoundingClientRect(); zumla(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+$("zArti").onclick = () => zumla(1.4); $("zEksi").onclick = () => zumla(1 / 1.4); $("zSigdir").onclick = () => { sigdir(); ciz(); };
+window.addEventListener("resize", () => { boyutla(); if (!S.dokundu) sigdir(); ciz(); });
+
+let oynat = null;
+function saatSec(t) { S.t = Math.max(0, Math.min(T - 1, t)); arayuz(); }
+$("oynat").onclick = () => { if (oynat) { clearInterval(oynat); oynat = null; $("oynat").textContent = "▶"; }
+  else { oynat = setInterval(() => saatSec(S.t + 1 >= T ? 0 : S.t + 1), 650); $("oynat").textContent = "❚❚"; } };
+{ const gg = $("gunGrafik"); let basili = false;
+  const sec_ = e => { const r = gg.getBoundingClientRect(), f = (e.clientX - r.left - r.width * 14 / 660) / (r.width * (660 - 28) / 660);
+    const t = Math.round(Math.max(0, Math.min(1, f)) * (T - 1)); if (t !== S.t) saatSec(t); };
+  gg.addEventListener("pointerdown", e => { basili = true; gg.setPointerCapture(e.pointerId); sec_(e); });
+  gg.addEventListener("pointermove", e => { if (basili) sec_(e); });
+  gg.addEventListener("pointerup", () => { basili = false; }); }
+function kaynakSec(i) { if (i >= 0 && i < V.kaynaklar.length && i !== S.kaynak) { S.ref = S.kaynak; S.kaynak = i; arayuz(); } }
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;  // Ctrl+R vb. tarayıcı kısayolları demoyu tetiklemesin
+  if (e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox") return;
+  if (e.key === "ArrowRight") { e.preventDefault(); saatSec(S.t + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); saatSec(S.t - 1); }
+  else if (e.key === "r" || e.key === "R") { S.a = S.b = -1; S.ref = -1; arayuz(); }
+  else if (e.key === "t" || e.key === "T") { document.body.classList.toggle("koyu"); localStorage.setItem("golge-tema", document.body.className); arayuz(); }
+  else if (e.key === "f" || e.key === "F") { sigdir(); ciz(); }
+  else if (e.key === "a" || e.key === "A") { $("agacGoster").click(); }
+  else if (e.key === "g" || e.key === "G") { $("golgeGoster").click(); }
+  else if (e.key === "+" || e.key === "=") zumla(1.4); else if (e.key === "-") zumla(1 / 1.4);
+  else if (e.key === " ") { e.preventDefault(); $("oynat").click(); }
+  else if (/^[1-9]$/.test(e.key)) kaynakSec(+e.key - 1);
+});
+// kaynak düğmeleri
+const tur = ad => /hibrit/.test(ad) && !/restor/.test(ad) ? ["bizim model + Meta boyu", true] : /unet|segformer/.test(ad) && !/restor/.test(ad) ? ["bizim model", true] : ad === "bina" ? ["ağaçsız karşılaştırma", false]
+  : /kat5/.test(ad) ? ["duyarlılık analizi", false] : ["hazır kaynak", false];
+V.kaynaklar.forEach((k, i) => { const b = document.createElement("button"); b.className = "kd"; const [t, biz] = tur(k.ad);
+  const ad = k.etiket.replace(/\s*\(.*\)$/, "");
+  b.innerHTML = `<span class="tus">${i + 1}</span><b>${ad}</b><span class="satir2"><small class="${biz ? "etiket-bizim" : ""}">${t}</small></span><span class="sk"></span>`;
+  b.title = `${k.etiket}\n☀: bu kaynağın gölgeli rotası, seçili haritada ölçülür`;
+  b.onclick = () => kaynakSec(i); $("kaynaklar").appendChild(b); });
+V.ornekler.forEach(([a, b], i) => { const d = document.createElement("button"); d.className = "dugme"; d.textContent = `Örnek ${i + 1}`;
+  d.onclick = () => { S.a = a; S.b = b; S.ref = -1; arayuz(); }; $("ornekler").appendChild(d); });
+$("bulut").oninput = e => { S.bulut = +e.target.value; arayuz(); };
+$("beta").oninput = e => { S.beta = +e.target.value; arayuz(); };
+$("agacGoster").onchange = e => { S.agac = e.target.checked; arayuz(); };
+$("golgeGoster").onchange = e => { S.golge = e.target.checked; arayuz(); };
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const [, aa, gg] = V.gun.split("-").map(Number);
+$("gunBaslik").textContent = `${gg} ${AYLAR[aa - 1]} için hesaplandı`;
+$("altbaslik").textContent = `${V.bolge[0].toLocaleUpperCase("tr") + V.bolge.slice(1)} merkez · ${(L.reduce((s, x) => s + x, 0) / 1000).toFixed(0)} km yol, ${E} parça`;
+$("kunye").innerHTML = `<b>Veri:</b> zemin OpenAerialMap drone ortofotosu (Havadan Harita, 14.02.2023, CC BY-NC 4.0) · yollar/binalar
+  © OpenStreetMap katkıcıları (ODbL) · bina boyları GlobalBuildingAtlas (CC BY-NC 4.0) · Meta+WRI CHM v2 (CC BY 4.0) ·
+  modeller OAM-TCD (CC BY 4.0) ile eğitildi. Gölgeler önceden hesaplandı; tarayıcıda yalnız Dijkstra çalışır, internet gerekmez.`;
+
+// adres çubuğundan başlangıç durumu: #a=925&b=462&saat=13:00&kaynak=meta&golge=1 (sunumda hazır örnek için)
+const P = new URLSearchParams(location.hash.slice(1));
+S.t = Math.max(0, V.zaman.indexOf(P.get("saat") || "13:00"));
+const gecerliDugum = s => { const v = Number(s); return s !== null && s !== "" && Number.isInteger(v) && v >= 0 && v < N && ANA[v] ? v : -1; };
+{ const a = gecerliDugum(P.get("a")), b = gecerliDugum(P.get("b")); if (a >= 0 && b >= 0 && a !== b) { S.a = a; S.b = b; } }
+if (P.has("kaynak")) { const i = V.kaynaklar.findIndex(k => k.ad === P.get("kaynak")); if (i >= 0) S.kaynak = i; }
+if (P.has("onceki")) { const i = V.kaynaklar.findIndex(k => k.ad === P.get("onceki")); if (i >= 0 && i !== S.kaynak) S.ref = i; }
+if (P.get("golge") === "1") { S.golge = true; $("golgeGoster").checked = true; }
+if (P.get("tema") === "koyu" || (!P.has("tema") && localStorage.getItem("golge-tema") === "koyu")) document.body.classList.add("koyu");
+boyutla(); sigdir(); arayuz();
+</script>
+</body>
+</html>

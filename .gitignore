@@ -1,0 +1,26 @@
+# indirilen ve üretilen veri (scripts/ ile yeniden üretilir). Baştaki / önemli: demo/veri/ hariç tutulmamalı.
+/veri/*
+!/veri/osmaniye/
+/veri/osmaniye/*
+!/veri/osmaniye/etiket/
+/veri/osmaniye/etiket/*
+!/veri/osmaniye/etiket/etiketler.json
+!/veri/osmaniye/etiket/kareler.json
+*.npz
+*.npy
+*.pt
+*.pth
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+# hazır restor modeli: 110 MB (> GitHub 100 MB sınırı) ve başkasının lisansı; notebook ile yeniden aktarılır
+modeller/restor_b2.onnx
+# geçici
+veri/osmaniye/etiket/etiketler_ilk.json
+# iç çalışma notları (repoda yok)
+ILERLEME.md
+INCELEME.md
+notlar/ic/
+# hocaya teslim kopyaları (öğrenci numaralı; repoda yok)
+teslim/
+ogrenci.txt
