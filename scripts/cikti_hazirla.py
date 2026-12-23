@@ -1,15 +1,15 @@
-"""Rapor ve sunum çıktılarını üretir: rapor/rapor.pdf, sunum/sunum.pdf, sunum/sunum.pptx.
+"""Rapor ve sunum çıktılarını üretir: rapor/rapor.pdf ve sunum/sunum.pdf.
 
 Kullanım:
   python scripts/cikti_hazirla.py            # repodaki sürümler (öğrenci numarasız)
   python scripts/cikti_hazirla.py --teslim   # teslim/ altına numaralı kopyalar (numara teslim/ogrenci.txt'den okunur)
 
-Gerekenler (Windows): Google Chrome (HTML → PDF ve slayt görüntüleri), Microsoft PowerPoint (pptx, COM üzerinden).
-pptx her slaytın 1920×1080 görüntüsünden ve sunum.html'deki konuşmacı notlarından oluşur (görüntü tabanlı).
+Gerekenler (Windows): Google Chrome (rapor HTML → PDF), Microsoft PowerPoint (sunum pptx → PDF, COM üzerinden).
+Sunumun kaynağı düzenlenebilir sunum/sunum.pptx; sunum/sunum.html aynı içeriğin canlı uygulamalı tarayıcı sürümüdür.
+--teslim modunda pptx kopyasının kapağında adın yanına öğrenci numarası eklenir.
 """
 import argparse
 import html
-import json
 import re
 import subprocess
 import sys
@@ -18,20 +18,26 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-PS_PPTX = r"""
+PS_SUNUM = r"""
 $ErrorActionPreference = "Stop"
-$dir = $args[0]; $out = $args[1]; $n = [int]$args[2]
-$notes = Get-Content (Join-Path $dir "notlar.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$src = $args[0]; $pptxOut = $args[1]; $pdfOut = $args[2]; $no = $args[3]
 $pp = New-Object -ComObject PowerPoint.Application
-$pres = $pp.Presentations.Add(0)
-$pres.PageSetup.SlideWidth = 960; $pres.PageSetup.SlideHeight = 540
-for ($i = 1; $i -le $n; $i++) {
-  $s = $pres.Slides.Add($i, 12)
-  $null = $s.Shapes.AddPicture((Join-Path $dir "s$i.png"), 0, -1, 0, 0, 960, 540)
-  $s.NotesPage.Shapes.Placeholders(2).TextFrame.TextRange.Text = $notes[$i - 1]
+$pres = $pp.Presentations.Open($src, $true, $false, $false)
+if ($no) {
+  $bulundu = $false
+  foreach ($sh in $pres.Slides(1).Shapes) {
+    if ($sh.HasTextFrame) {
+      $f = $sh.TextFrame.TextRange.Find("Yusuf Eren Kurul")
+      if ($f) { $null = $f.InsertAfter(" · " + $no); $bulundu = $true; break }
+    }
+  }
+  if (-not $bulundu) { throw "kapakta ad bulunamadı" }
+  if (Test-Path $pptxOut) { Remove-Item $pptxOut }
+  $pres.SaveCopyAs($pptxOut)
 }
-if (Test-Path $out) { Remove-Item $out }
-$pres.SaveAs($out, 24); $pres.Close(); $pp.Quit()
+if (Test-Path $pdfOut) { Remove-Item $pdfOut }
+$pres.SaveAs($pdfOut, 32)
+$n = $pres.Slides.Count; $pres.Close(); $pp.Quit(); Write-Output $n
 """
 
 
@@ -57,23 +63,16 @@ def pdf(html_yol: Path, cikti: Path):
     return sayfa
 
 
-def pptx(html_yol: Path, cikti: Path):
-    t = html_yol.read_text(encoding="utf-8")
-    slaytlar = re.findall(r'<section class="slayt[^"]*".*?</section>', t, re.S)
-    notlar = []
-    for s in slaytlar:
-        m = re.search(r'<aside class="not">(.*?)</aside>', s, re.S)
-        notlar.append(re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", m.group(1)))).strip() if m else "")
+def sunum(hedef: Path, numara: str | None):
+    """sunum/sunum.pptx → PDF (PowerPoint); numara verilirse kapağa ekli pptx kopyası da yazılır."""
     with tempfile.TemporaryDirectory() as d:
-        d = Path(d)
-        for i in range(1, len(slaytlar) + 1):  # ?temiz: gezinme yardımı gizli; 1.5× → 1920×1080
-            chrome("--force-device-scale-factor=1.5", "--window-size=1280,720", "--virtual-time-budget=4000",
-                   f"--screenshot={d / f's{i}.png'}", f"{html_yol.as_uri()}?temiz#{i}")
-        (d / "notlar.json").write_text(json.dumps(notlar, ensure_ascii=False), encoding="utf-8")
-        (d / "yap.ps1").write_text(PS_PPTX, encoding="utf-8-sig")
-        subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(d / "yap.ps1"),
-                        str(d), str(cikti), str(len(slaytlar))], check=True)
-    print(f"{cikti.relative_to(KOK)}: {len(slaytlar)} slayt (notlarla)")
+        ps = Path(d) / "sunum.ps1"
+        ps.write_text(PS_SUNUM, encoding="utf-8-sig")
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps),
+                            str(KOK / "sunum" / "sunum.pptx"), str(hedef / "sunum.pptx"), str(hedef / "sunum.pdf"),
+                            numara or ""], check=True, capture_output=True, text=True)
+    print(f"{(hedef / 'sunum.pdf').relative_to(KOK)}: {r.stdout.strip()} slayt"
+          + (f" · {(hedef / 'sunum.pptx').relative_to(KOK)} (numaralı)" if numara else ""))
 
 
 def main():
@@ -89,18 +88,15 @@ def main():
             sys.exit("teslim/ogrenci.txt içinde 'Öğrenci No: ...' satırı yok")
         numara = m.group(1)
         hedef = {"rapor": KOK / "teslim", "sunum": KOK / "teslim"}
-    for ad in ("rapor", "sunum"):
-        kaynak = KOK / ad / f"{ad}.html"
-        gecici = kaynak.with_name(f".{ad}_cikti.html")
-        try:
-            numara_ekle(kaynak, gecici, numara)
-            sayfa = pdf(gecici, hedef[ad] / f"{ad}.pdf")
-            if ad == "rapor" and sayfa > 3:
-                print("UYARI: rapor 3 sayfayı aşıyor")
-            if ad == "sunum":
-                pptx(gecici, hedef[ad] / "sunum.pptx")
-        finally:
-            gecici.unlink(missing_ok=True)
+    kaynak = KOK / "rapor" / "rapor.html"
+    gecici = kaynak.with_name(".rapor_cikti.html")
+    try:
+        numara_ekle(kaynak, gecici, numara)
+        if pdf(gecici, hedef["rapor"] / "rapor.pdf") > 3:
+            print("UYARI: rapor 3 sayfayı aşıyor")
+    finally:
+        gecici.unlink(missing_ok=True)
+    sunum(hedef["sunum"], numara)
 
 
 if __name__ == "__main__":

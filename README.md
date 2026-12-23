@@ -103,8 +103,8 @@ python scripts/rota_degerlendir.py osmaniye --kaynak unet_r34    # rota tablosu
 python scripts/rota_karsilastir.py osmaniye                      # kaynaklar arası rota karşılaştırması
 python scripts/demo_hazirla.py osmaniye                          # demo/veri/ (yol ağı, boy rasterları)
 python scripts/rapor_gorsel.py osmaniye                          # rapor/sunum görselleri
-python scripts/sunum_gorsel.py osmaniye                          # sunumdaki "beş adım" görselleri
-python scripts/cikti_hazirla.py                                  # rapor.pdf, sunum.pdf, sunum.pptx (Chrome + PowerPoint)
+python scripts/sunum_gorsel.py osmaniye                          # "beş adım" görselleri (notlar/gorseller/)
+python scripts/cikti_hazirla.py                                  # rapor.pdf (Chrome), sunum.pdf (sunum.pptx'ten, PowerPoint)
 python tests/test_golge.py                                       # testler (JS eşlik testleri için Node gerekir)
 ```
 
@@ -126,7 +126,7 @@ GitHub dosya sınırını aştığı ve başkasına ait olduğu için repoda yok
 | `demo/` | Web uygulaması: `index.html`, gölge motoru `motor.js`, `veri/` |
 | `index.html` | Tanıtım sayfası (GitHub Pages kökü) |
 | `notlar/` | Sonuç tabloları ve görseller |
-| `rapor/`, `sunum/` | 3 sayfalık rapor (HTML → PDF) ve sunum: HTML (10 slayt, animasyonlu, canlı uygulama gömülü; ← → gezinme, N notlar, F tam ekran), görüntü tabanlı `sunum.pptx` ve PDF |
+| `rapor/`, `sunum/` | 3 sayfalık rapor (HTML → PDF) ve sunum: HTML (10 slayt, animasyonlu, canlı uygulama gömülü; ← → gezinme, N notlar, F tam ekran), aynı içerikte düzenlenebilir `sunum.pptx` (konuşmacı notlarıyla) ve PDF |
 | `deneme/` | İlk prototipler (Tekirova, Eskişehir) |
 
 ## Sınırlılıklar
