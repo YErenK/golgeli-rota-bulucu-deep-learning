@@ -2,6 +2,10 @@
 
 **Drone görüntüsünden ağaç segmentasyonu ile gölgeli yaya rotası** · Deep Learning dersi final projesi · Yusuf Eren Kurul · 2026
 
+[![Uygulama: 15 Temmuz 17:00, Osmaniye merkez. Kırmızı kesikli en kısa rota, yeşil gölgeli rota](notlar/gorseller/uygulama_ekran.png)](https://yerenk.github.io/golgeli-rota-bulucu-deep-learning/demo/)
+
+*15 Temmuz 17:00, Osmaniye merkez: kırmızı kesikli en kısa rota, yeşil gölgeli rota. Görsele tıklayınca uygulama açılır.*
+
 Yayalar için, **şu anki** (ya da seçilen) güneşe ve havaya göre yazın en gölgeli, kışın en güneşli rotayı bulan web uygulaması.
 Gölge kaynakları binalar ve ağaçlardır. Ağaçları drone ortofotosundan **kendi eğittiğimiz segmentasyon modelleri**
 (U-Net-ResNet34, SegFormer-B2) çıkarır. Meta+WRI CHM v2 hazır ağaç haritası karşılaştırma ölçütü (baseline) olarak kullanılır.
