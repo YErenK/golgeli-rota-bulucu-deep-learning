@@ -379,7 +379,7 @@ function oranlar(i = S.kaynak) {  // { f: gölge modu (gölgeli kaldırım), fg:
 function tercih() {  // "gunes" | "golge"
   if (S.tercih !== "oto") return S.tercih;
   const h = havaAnda(S.tarih, S.dk);
-  if (h && h.his != null) return h.his >= 20 || (h.uv ?? 0) >= 6 ? "golge" : "gunes";
+  if (h && h.his != null) return Math.round(h.his) >= 20 || Math.round(h.uv ?? 0) >= 6 ? "golge" : "gunes";  // ekranda görünen (yuvarlanmış) değerlerle
   const ay = tParca(S.tarih)[1]; return ay >= 5 && ay <= 9 ? "golge" : "gunes";
 }
 const betaEtkin = () => S.beta * (1 - S.bulut / 100);
@@ -525,7 +525,7 @@ function arayuz() {
   else if (S.bulut >= 85) oneri = "Gökyüzü kapalı: güneşin etkisi az, rotalar birbirine yaklaşır.";
   else if (S.tercih !== "oto") oneri = mod === "gunes" ? "Güneşli yol seçtin: gölgede kalan kısımlar cezalandırılıyor." : "Gölgeli yol seçtin: güneşte kalan kısımlar cezalandırılıyor.";
   else if (mod === "gunes") oneri = h ? `Hissedilen ${Math.round(h.his)}°: güneşli yoldan gitmek daha rahat.` : "Serin mevsim: güneşli yol öneriliyor.";
-  else oneri = h ? ((h.uv ?? 0) >= 6 ? `UV ${h.uv.toFixed(0)} (yüksek): gölgeli yol öneriliyor.` : `Hissedilen ${Math.round(h.his)}°: gölgeli yol öneriliyor.`) : "Sıcak mevsim: gölgeli yol öneriliyor.";
+  else oneri = h ? (Math.round(h.uv ?? 0) >= 6 ? `UV ${h.uv.toFixed(0)} (yüksek): gölgeli yol öneriliyor.` : `Hissedilen ${Math.round(h.his)}°: gölgeli yol öneriliyor.`) : "Sıcak mevsim: gölgeli yol öneriliyor.";
   $("oneri").textContent = oneri;
   // mod ve tercih
   document.querySelectorAll("#modSec button").forEach(b => b.classList.toggle("aktif", b.dataset.mod === S.mod));
